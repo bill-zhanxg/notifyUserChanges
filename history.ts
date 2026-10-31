@@ -4,39 +4,37 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { nanoid } from 'nanoid';
+import * as DataStore from "@api/DataStore";
+import { findStoreLazy } from "@webpack";
+import { useEffect, useReducer, useState } from "@webpack/common";
 
-import * as DataStore from '@api/DataStore';
-import { findStoreLazy } from '@webpack';
-import { useEffect, useReducer, useState } from '@webpack/common';
+import { settings } from "./settings";
+import { PresenceUpdate } from "./types";
 
-import { settings } from './settings';
-import { PresenceUpdate } from './types';
-
-const ChannelStore = findStoreLazy('ChannelStore') as {
+const ChannelStore = findStoreLazy("ChannelStore") as {
 	getChannel(channelId: string):
 		| {
-				id: string;
-				guild_id?: string;
-				name?: string;
-				type?: number;
-		  }
+			id: string;
+			guild_id?: string;
+			name?: string;
+			type?: number;
+		}
 		| undefined;
 };
 
-const GuildStore = findStoreLazy('GuildStore') as {
+const GuildStore = findStoreLazy("GuildStore") as {
 	getGuild(guildId: string):
 		| {
-				id: string;
-				name?: string;
-				icon?: string | null;
-		  }
+			id: string;
+			name?: string;
+			icon?: string | null;
+		}
 		| undefined;
 };
 
-export const HISTORY_KEY = 'notify-user-changes-history';
+export const HISTORY_KEY = "notify-user-changes-history";
 
-export type NotificationKind = 'voice-join' | 'voice-leave' | 'status' | 'game';
+export type NotificationKind = "voice-join" | "voice-leave" | "status" | "game";
 
 export type PlatformSnapshot = {
 	platform: string;
@@ -51,7 +49,7 @@ export type VoiceContext = {
 	channelType?: number;
 };
 
-export type ActivitySnapshot = PresenceUpdate['activities'][number] & {
+export type ActivitySnapshot = PresenceUpdate["activities"][number] & {
 	application_id?: string;
 	url?: string;
 	flags?: number;
@@ -85,9 +83,9 @@ export type ActivitySnapshot = PresenceUpdate['activities'][number] & {
 export type HistoryEntry = HistoryEntryStatus | HistoryEntryVoice | HistoryEntryGame;
 
 type HistoryEntryInput =
-	| Omit<HistoryEntryStatus, 'id' | 'timestamp'>
-	| Omit<HistoryEntryVoice, 'id' | 'timestamp'>
-	| Omit<HistoryEntryGame, 'id' | 'timestamp'>;
+	| Omit<HistoryEntryStatus, "id" | "timestamp">
+	| Omit<HistoryEntryVoice, "id" | "timestamp">
+	| Omit<HistoryEntryGame, "id" | "timestamp">;
 
 interface HistoryEntryBase {
 	id: string;
@@ -101,21 +99,21 @@ interface HistoryEntryBase {
 }
 
 export interface HistoryEntryStatus extends HistoryEntryBase {
-	kind: 'status';
+	kind: "status";
 	previous?: string | null;
 	current: string;
 	platformSnapshot: PlatformSnapshot[];
 }
 
 export interface HistoryEntryVoice extends HistoryEntryBase {
-	kind: 'voice-join' | 'voice-leave';
+	kind: "voice-join" | "voice-leave";
 	previous?: string | null;
 	current?: string | null;
 	voice?: VoiceContext;
 }
 
 export interface HistoryEntryGame extends HistoryEntryBase {
-	kind: 'game';
+	kind: "game";
 	previous?: string | null;
 	current?: string | null;
 	activity: ActivitySnapshot;
@@ -124,7 +122,7 @@ export interface HistoryEntryGame extends HistoryEntryBase {
 function safeDate(value: number | string | null | undefined) {
 	if (value == null) return null;
 
-	const parsed = typeof value === 'number' ? value : Number(value);
+	const parsed = typeof value === "number" ? value : Number(value);
 	if (!Number.isFinite(parsed)) return null;
 
 	const date = new Date(parsed);
@@ -136,9 +134,9 @@ function startOfDay(date: Date) {
 }
 
 function formatClock(date: Date) {
-	return date.toLocaleTimeString('en-US', {
-		hour: 'numeric',
-		minute: '2-digit',
+	return date.toLocaleTimeString("en-US", {
+		hour: "numeric",
+		minute: "2-digit",
 		hour12: true,
 	});
 }
@@ -157,7 +155,7 @@ function sanitizeActivity(activity: ActivitySnapshot | undefined) {
 					...(start ? { start: start.getTime() } : {}),
 					...(end ? { end: end.getTime() } : {}),
 				}
-			:	undefined,
+				: undefined,
 	};
 }
 
@@ -168,17 +166,17 @@ export function sanitizeHistoryEntry(entry: HistoryEntry): HistoryEntry | null {
 	return {
 		...entry,
 		timestamp: timestamp.getTime(),
-		...(entry.kind === 'game' ?
+		...(entry.kind === "game" ?
 			{
 				activity: sanitizeActivity(entry.activity),
 			}
-		:	{}),
+			: {}),
 	};
 }
 
 export function formatHistoryTimestamp(value: number | string | null | undefined) {
 	const date = safeDate(value);
-	if (!date) return 'Unknown time';
+	if (!date) return "Unknown time";
 
 	const now = new Date();
 	const nowStart = startOfDay(now).getTime();
@@ -195,28 +193,28 @@ export function formatHistoryTimestamp(value: number | string | null | undefined
 	}
 
 	if (dayDiff > 1 && dayDiff < 7) {
-		return `${date.toLocaleDateString([], { weekday: 'short' })} at ${clock}`;
+		return `${date.toLocaleDateString([], { weekday: "short" })} at ${clock}`;
 	}
 
 	if (date.getFullYear() === now.getFullYear()) {
-		return `${date.toLocaleDateString([], { day: 'numeric', month: 'short' })} at ${clock}`;
+		return `${date.toLocaleDateString([], { day: "numeric", month: "short" })} at ${clock}`;
 	}
 
-	return `${date.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })} at ${clock}`;
+	return `${date.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })} at ${clock}`;
 }
 
 export function formatHistoryTimestampTooltip(value: number | string | null | undefined) {
 	const date = safeDate(value);
-	if (!date) return 'Unknown time';
+	if (!date) return "Unknown time";
 
 	return date.toLocaleString([], {
-		weekday: 'long',
-		year: 'numeric',
-		month: 'long',
-		day: 'numeric',
-		hour: 'numeric',
-		minute: '2-digit',
-		second: '2-digit',
+		weekday: "long",
+		year: "numeric",
+		month: "long",
+		day: "numeric",
+		hour: "numeric",
+		minute: "2-digit",
+		second: "2-digit",
 		hour12: true,
 	});
 }
@@ -242,7 +240,7 @@ async function persistHistoryEntry(entry: HistoryEntryInput) {
 
 		history.unshift({
 			...entry,
-			id: nanoid(),
+			id: crypto.randomUUID(),
 			timestamp: Date.now(),
 		});
 
@@ -253,16 +251,16 @@ async function persistHistoryEntry(entry: HistoryEntryInput) {
 		return history;
 	});
 
-	historySignals.forEach((signal) => signal());
+	historySignals.forEach(signal => signal());
 }
 
 export async function clearHistory() {
 	await DataStore.set(HISTORY_KEY, []);
-	historySignals.forEach((signal) => signal());
+	historySignals.forEach(signal => signal());
 }
 
 export function useHistory() {
-	const [signal, bump] = useReducer((value) => value + 1, 0);
+	const [signal, bump] = useReducer(value => value + 1, 0);
 
 	useEffect(() => {
 		historySignals.add(bump);
@@ -273,7 +271,7 @@ export function useHistory() {
 
 	useEffect(() => {
 		let alive = true;
-		getHistory().then((entries) => {
+		getHistory().then(entries => {
 			if (alive) {
 				setHistory(entries ?? []);
 			}
@@ -289,40 +287,40 @@ export function useHistory() {
 
 export function getKindLabel(kind: NotificationKind) {
 	switch (kind) {
-		case 'voice-join':
-			return 'Voice join';
-		case 'voice-leave':
-			return 'Voice leave';
-		case 'status':
-			return 'Status';
-		case 'game':
-			return 'Game';
+		case "voice-join":
+			return "Voice join";
+		case "voice-leave":
+			return "Voice leave";
+		case "status":
+			return "Status";
+		case "game":
+			return "Game";
 	}
 }
 
 export function getKindTone(kind: NotificationKind) {
 	switch (kind) {
-		case 'voice-join':
-			return 'success';
-		case 'voice-leave':
-			return 'danger';
-		case 'status':
-			return 'info';
-		case 'game':
-			return 'warning';
+		case "voice-join":
+			return "success";
+		case "voice-leave":
+			return "danger";
+		case "status":
+			return "info";
+		case "game":
+			return "warning";
 	}
 }
 
 export function getStatusColor(status: string) {
 	switch (status) {
-		case 'online':
-			return '#43b581';
-		case 'idle':
-			return '#faa61a';
-		case 'dnd':
-			return '#f04747';
+		case "online":
+			return "#43b581";
+		case "idle":
+			return "#faa61a";
+		case "dnd":
+			return "#f04747";
 		default:
-			return '#747f8d';
+			return "#747f8d";
 	}
 }
 
@@ -364,7 +362,7 @@ export function recordStatusEntry(
 	watchOnly = false,
 ) {
 	void persistHistoryEntry({
-		kind: 'status',
+		kind: "status",
 		userId,
 		username,
 		displayName,
@@ -394,19 +392,19 @@ export function recordGameEntry(
 
 	const activitySummary =
 		activity ? getActivitySummary(activity)
-		: previousActivity ? getActivitySummary(previousActivity)
-		: getActivitySummary(storedActivity);
+			: previousActivity ? getActivitySummary(previousActivity)
+				: getActivitySummary(storedActivity);
 
 	void persistHistoryEntry({
-		kind: 'game',
+		kind: "game",
 		userId,
 		username,
 		displayName,
 		avatarUrl,
 		previous:
 			previousActivity ? getActivitySummary(previousActivity)
-			: activity ? null
-			: activitySummary,
+				: activity ? null
+					: activitySummary,
 		current: activity ? activitySummary : null,
 		activity: storedActivity,
 		watchOnly,

@@ -17,6 +17,7 @@ import { settings } from './settings';
 import { PresenceUpdate, VoiceState } from './types';
 
 import type { Channel, User } from '@vencord/discord-types';
+
 function getUserIdList() {
 	try {
 		return settings.store.userIds.split(',').filter(Boolean);
@@ -78,7 +79,12 @@ function getRichBody(user: User, text: string | React.ReactNode) {
 	);
 }
 
-function triggerVoiceNotification(userId: string, userChannelId: string | null, watchOnly = false) {
+function triggerVoiceNotification(
+	userId: string,
+	userChannelId: string | null,
+	watchOnly = false,
+	leftChannelId?: string | null,
+) {
 	const user = UserStore.getUser(userId);
 	const myChanId = SelectedChannelStore.getVoiceChannelId();
 	const displayName = user.globalName ?? user.username;
@@ -117,7 +123,7 @@ function triggerVoiceNotification(userId: string, userChannelId: string | null, 
 				});
 		}
 	} else {
-		const voice = resolveVoiceContext(myChanId ?? null);
+		const voice = resolveVoiceContext(leftChannelId ?? myChanId ?? null);
 		const body =
 			voice?.channelName ?
 				voice.guildName ?
@@ -132,7 +138,7 @@ function triggerVoiceNotification(userId: string, userChannelId: string | null, 
 			displayName,
 			avatarUrl: user.getAvatarURL(void 0, 80, true),
 			current: null,
-			previous: voice?.channelName ?? myChanId,
+			previous: voice?.channelName ?? leftChannelId ?? myChanId,
 			voice,
 			watchOnly,
 		});
@@ -191,6 +197,7 @@ const lastStatuses = new Map<string, string>();
 const lastPlatformSnapshots = new Map<string, string>();
 const lastGames = new Map<string, string | null>();
 const lastActivities = new Map<string, PresenceUpdate['activities'][number] | null>();
+const lastVoiceChannels = new Map<string, string | null>();
 
 function getActivityLabel(activities: PresenceUpdate['activities']) {
 	const activity = activities.find((activity) => activity.type !== 4);
@@ -201,6 +208,8 @@ function getActivityLabel(activities: PresenceUpdate['activities']) {
 
 function getActivitySettings(type: number | null) {
 	switch (type) {
+		case null:
+			return { log: false, notify: false };
 		case 0:
 			return { log: settings.store.logPlaying, notify: settings.store.notifyPlaying };
 		case 1:
@@ -229,16 +238,23 @@ export const flux = {
 		if (!userIds.length && !watchlistUserIds.length) return;
 
 		for (const { userId, channelId, oldChannelId } of voiceStates) {
-			if (channelId !== oldChannelId) {
-				const isWatchOnly = watchlistUserIds.includes(userId);
-				const isFollowed = userIds.includes(userId) || isWatchOnly;
-				if (!isFollowed || (!isWatchOnly && !settings.store.notifyVoice)) continue;
+			const currentChannelId = channelId ?? null;
+			const hadPreviousChannel = lastVoiceChannels.has(userId);
+			const previousChannelId = lastVoiceChannels.get(userId);
+			const eventOldChannelId = oldChannelId ?? null;
 
-				if (channelId) {
-					triggerVoiceNotification(userId, channelId, isWatchOnly);
-				} else if (oldChannelId) {
-					triggerVoiceNotification(userId, null, isWatchOnly);
-				}
+			if (hadPreviousChannel && previousChannelId === currentChannelId) continue;
+			if (currentChannelId === null && !eventOldChannelId && !hadPreviousChannel) continue;
+			lastVoiceChannels.set(userId, currentChannelId);
+
+			const isWatchOnly = watchlistUserIds.includes(userId);
+			const isFollowed = userIds.includes(userId) || isWatchOnly;
+			if (!isFollowed || (!isWatchOnly && !settings.store.notifyVoice)) continue;
+
+			if (currentChannelId) {
+				triggerVoiceNotification(userId, currentChannelId, isWatchOnly);
+			} else if (previousChannelId || eventOldChannelId) {
+				triggerVoiceNotification(userId, null, isWatchOnly, previousChannelId ?? eventOldChannelId);
 			}
 		}
 	},

@@ -60,7 +60,7 @@ export interface PresenceUpdate {
 
 export interface VoiceState {
     userId: string;
-    channelId?: string;
+    channelId?: string | null;
     oldChannelId?: string;
     deaf: boolean;
     mute: boolean;

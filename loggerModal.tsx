@@ -4,15 +4,15 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import './style.css';
+import "./style.css";
 
-import { Card } from '@components/Card';
-import { copyToClipboard } from '@utils/clipboard';
-import { classes } from '@utils/misc';
-import { RenderModalProps } from '@vencord/discord-types';
+import { Button } from "@components/Button";
+import { Card } from "@components/Card";
+import { copyToClipboard } from "@utils/clipboard";
+import { classes } from "@utils/misc";
+import { RenderModalProps } from "@vencord/discord-types";
 import {
 	ApplicationAssetUtils,
-	Button,
 	ConfirmModal,
 	Forms,
 	Modal,
@@ -21,7 +21,7 @@ import {
 	Select,
 	TextInput,
 	Tooltip,
-} from '@webpack/common';
+} from "@webpack/common";
 
 import {
 	clearHistory,
@@ -35,10 +35,10 @@ import {
 	HistoryEntryVoice,
 	NotificationKind,
 	useHistory,
-} from './history';
-import { HistoryPlatformIndicators } from './historyPlatformIndicators';
-import { settings } from './settings';
-import { openUserListModal } from './userListModal';
+} from "./history";
+import { HistoryPlatformIndicators } from "./historyPlatformIndicators";
+import { settings } from "./settings";
+import { openUserListModal } from "./userListModal";
 
 const DEFAULT_EVENTS_PER_PAGE = 100;
 const APP_ICON_CACHE_LIMIT = 100;
@@ -68,17 +68,17 @@ function getAppIconHash(applicationId: string) {
 
 	const entry: AppIconCacheEntry = {};
 	entry.request = fetch(`https://discord.com/api/v10/applications/${applicationId}/rpc`)
-		.then(async (response) => {
+		.then(async response => {
 			if (!response.ok) return null;
 			const body = (await response.json()) as { icon?: unknown };
-			return typeof body.icon === 'string' && body.icon ? body.icon : null;
+			return typeof body.icon === "string" && body.icon ? body.icon : null;
 		})
 		.catch(() => null);
 
 	appIconCache.set(applicationId, entry);
 	trimAppIconCache();
 
-	void entry.request.then((hash) => {
+	void entry.request.then(hash => {
 		if (appIconCache.get(applicationId) !== entry) return;
 		entry.hash = hash;
 		delete entry.request;
@@ -110,25 +110,25 @@ function FilterSelect<T extends string | number>({
 			maxVisibleItems={6}
 			closeOnSelect={true}
 			select={onChange}
-			isSelected={(option) => option === value}
-			serialize={(option) => String(option)}
+			isSelected={option => option === value}
+			serialize={option => String(option)}
 		/>
 	);
 }
 
 export function openStatusLoggerModal() {
-	openModal((modalProps) => <HistoryModal {...modalProps} />);
+	openModal(modalProps => <HistoryModal {...modalProps} />);
 }
 
 export function StatusLoggerSettingsButton() {
 	const history = useHistory();
 
 	return (
-		<div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+		<div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
 			<Forms.FormText>
 				Open the status logger to browse, search, filter, and clear the locally stored notification database.
 			</Forms.FormText>
-			<div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+			<div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
 				<Button onClick={openStatusLoggerModal}>Open status logger</Button>
 				<Button onClick={openUserListModal}>Manage notify users</Button>
 				<Button color={Button.Colors.RED} disabled={!history.length} onClick={clearHistory}>
@@ -142,21 +142,21 @@ export function StatusLoggerSettingsButton() {
 
 function HistoryModal(props: RenderModalProps) {
 	const history = useHistory();
-	const [query, setQuery] = React.useState('');
-	const [kindFilter, setKindFilter] = React.useState<'all' | 'voice-change' | NotificationKind>('all');
-	const [audienceFilter, setAudienceFilter] = React.useState<'all' | 'normal' | 'watchlist'>('normal');
-	const [sort, setSort] = React.useState<'newest' | 'oldest'>('newest');
+	const [query, setQuery] = React.useState("");
+	const [kindFilter, setKindFilter] = React.useState<"all" | "voice-change" | NotificationKind>("all");
+	const [audienceFilter, setAudienceFilter] = React.useState<"all" | "normal" | "watchlist">("normal");
+	const [sort, setSort] = React.useState<"newest" | "oldest">("newest");
 	const [page, setPage] = React.useState(0);
 	const eventsPerPage = React.useMemo(() => sanitizeEventsPerPage(settings.store.eventsPerPage), []);
 
 	const filtered = React.useMemo(() => {
 		const search = query.trim().toLowerCase();
-		const rows = history.filter((entry) => {
-			if (audienceFilter === 'watchlist' && !entry.watchOnly) return false;
-			if (audienceFilter === 'normal' && entry.watchOnly) return false;
-			if (kindFilter === 'voice-change') {
-				if (entry.kind !== 'voice-join' && entry.kind !== 'voice-leave') return false;
-			} else if (kindFilter !== 'all' && entry.kind !== kindFilter) {
+		const rows = history.filter(entry => {
+			if (audienceFilter === "watchlist" && !entry.watchOnly) return false;
+			if (audienceFilter === "normal" && entry.watchOnly) return false;
+			if (kindFilter === "voice-change") {
+				if (entry.kind !== "voice-join" && entry.kind !== "voice-leave") return false;
+			} else if (kindFilter !== "all" && entry.kind !== kindFilter) {
 				return false;
 			}
 			if (!search) return true;
@@ -164,13 +164,13 @@ function HistoryModal(props: RenderModalProps) {
 			return [
 				entry.username,
 				entry.displayName,
-				entry.previous ?? '',
-				entry.current ?? '',
+				entry.previous ?? "",
+				entry.current ?? "",
 				getKindLabel(entry.kind),
-			].some((value) => value.toLowerCase().includes(search));
+			].some(value => value.toLowerCase().includes(search));
 		});
 
-		rows.sort((a, b) => (sort === 'newest' ? b.timestamp - a.timestamp : a.timestamp - b.timestamp));
+		rows.sort((a, b) => (sort === "newest" ? b.timestamp - a.timestamp : a.timestamp - b.timestamp));
 		return rows;
 	}, [history, query, kindFilter, audienceFilter, sort]);
 
@@ -199,11 +199,11 @@ function HistoryModal(props: RenderModalProps) {
 			title="Status Logger"
 			actions={[
 				{
-					text: 'Clear history',
-					variant: 'critical-primary',
+					text: "Clear history",
+					variant: "critical-primary",
 					disabled: !history.length,
 					onClick() {
-						openModal((modalProps) => (
+						openModal(modalProps => (
 							<ConfirmModal
 								{...modalProps}
 								title="Clear history?"
@@ -239,36 +239,36 @@ function HistoryModal(props: RenderModalProps) {
 					<div className="notify-history-select">
 						<FilterSelect
 							value={audienceFilter}
-							onChange={(value) => setAudienceFilter(value as typeof audienceFilter)}
+							onChange={value => setAudienceFilter(value as typeof audienceFilter)}
 							placeholder="User list"
 							options={[
-								{ label: 'Normal', value: 'normal' },
-								{ label: 'All', value: 'all' },
-								{ label: 'Watchlist', value: 'watchlist' },
+								{ label: "Normal", value: "normal" },
+								{ label: "All", value: "all" },
+								{ label: "Watchlist", value: "watchlist" },
 							]}
 						/>
 					</div>
 					<div className="notify-history-select">
 						<FilterSelect
 							value={kindFilter}
-							onChange={(value) => setKindFilter(value as typeof kindFilter)}
+							onChange={value => setKindFilter(value as typeof kindFilter)}
 							placeholder="Event type"
 							options={[
-								{ label: 'All events', value: 'all' },
-								{ label: 'Status Changes', value: 'status' },
-								{ label: 'Activity Changes', value: 'game' },
-								{ label: 'Voice Change', value: 'voice-change' },
+								{ label: "All events", value: "all" },
+								{ label: "Status Changes", value: "status" },
+								{ label: "Activity Changes", value: "game" },
+								{ label: "Voice Change", value: "voice-change" },
 							]}
 						/>
 					</div>
 					<div className="notify-history-select">
 						<FilterSelect
 							value={sort}
-							onChange={(value) => setSort(value as typeof sort)}
+							onChange={value => setSort(value as typeof sort)}
 							placeholder="Order"
 							options={[
-								{ label: 'Newest first', value: 'newest' },
-								{ label: 'Oldest first', value: 'oldest' },
+								{ label: "Newest first", value: "newest" },
+								{ label: "Oldest first", value: "oldest" },
 							]}
 						/>
 					</div>
@@ -276,7 +276,7 @@ function HistoryModal(props: RenderModalProps) {
 
 				<div className="notify-history-results-container">
 					<Forms.FormText className="notify-history-results">
-						Showing {filtered.length ? pageStart + 1 : 0}-{Math.min(pageStart + eventsPerPage, filtered.length)} of{' '}
+						Showing {filtered.length ? pageStart + 1 : 0}-{Math.min(pageStart + eventsPerPage, filtered.length)} of{" "}
 						{filtered.length} filtered events ({history.length} total).
 					</Forms.FormText>
 
@@ -285,7 +285,7 @@ function HistoryModal(props: RenderModalProps) {
 							<Button
 								className="notify-history-page-button"
 								disabled={clampedPage === 0}
-								onClick={() => setPage((prev) => Math.max(0, prev - 1))}
+								onClick={() => setPage(prev => Math.max(0, prev - 1))}
 							>
 								&#60;
 							</Button>
@@ -295,7 +295,7 @@ function HistoryModal(props: RenderModalProps) {
 							<Button
 								className="notify-history-page-button"
 								disabled={clampedPage >= totalPages - 1}
-								onClick={() => setPage((prev) => Math.min(totalPages - 1, prev + 1))}
+								onClick={() => setPage(prev => Math.min(totalPages - 1, prev + 1))}
 							>
 								&#62;
 							</Button>
@@ -305,7 +305,7 @@ function HistoryModal(props: RenderModalProps) {
 
 				{filtered.length ?
 					<div className="notify-history-list">
-						{pageEntries.map((entry) => (
+						{pageEntries.map(entry => (
 							<HistoryCard key={entry.id} entry={entry} />
 						))}
 					</div>
@@ -317,7 +317,7 @@ function HistoryModal(props: RenderModalProps) {
 
 function KindBadge({ kind }: { kind: NotificationKind }) {
 	return (
-		<span className={classes('notify-history-badge', `notify-history-badge-${getKindTone(kind)}`)}>
+		<span className={classes("notify-history-badge", `notify-history-badge-${getKindTone(kind)}`)}>
 			{getKindLabel(kind)}
 		</span>
 	);
@@ -325,7 +325,7 @@ function KindBadge({ kind }: { kind: NotificationKind }) {
 
 function HistoryCard({ entry }: { entry: HistoryEntry }) {
 	return (
-		<Card className={classes('notify-history-card', `notify-history-card-${entry.kind}`)} defaultPadding={false}>
+		<Card className={classes("notify-history-card", `notify-history-card-${entry.kind}`)} defaultPadding={false}>
 			<div className="notify-history-card-inner">
 				<div className="notify-history-card-hero">
 					<img src={entry.avatarUrl} alt="" className="notify-history-avatar" />
@@ -334,7 +334,7 @@ function HistoryCard({ entry }: { entry: HistoryEntry }) {
 							<strong className="notify-history-title">{entry.displayName}</strong>
 							<KindBadge kind={entry.kind} />
 							<Tooltip text="Copy Raw">
-								{(tooltipProps) => (
+								{tooltipProps => (
 									<button
 										{...tooltipProps}
 										className="notify-history-copy-raw"
@@ -347,9 +347,9 @@ function HistoryCard({ entry }: { entry: HistoryEntry }) {
 											viewBox="0 0 24 24"
 											fill="none"
 											stroke="currentColor"
-											stroke-width="2"
-											stroke-linecap="round"
-											stroke-linejoin="round"
+											strokeWidth="2"
+											strokeLinecap="round"
+											strokeLinejoin="round"
 											className="lucide lucide-copy-icon lucide-copy"
 										>
 											<rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
@@ -359,7 +359,7 @@ function HistoryCard({ entry }: { entry: HistoryEntry }) {
 								)}
 							</Tooltip>
 							<Tooltip text={formatHistoryTimestampTooltip(entry.timestamp)}>
-								{(tooltipProps) => (
+								{tooltipProps => (
 									<span {...tooltipProps} className="notify-history-time">
 										{formatHistoryTimestamp(entry.timestamp)}
 									</span>
@@ -367,13 +367,13 @@ function HistoryCard({ entry }: { entry: HistoryEntry }) {
 							</Tooltip>
 						</div>
 
-						{entry.kind === 'status' ?
+						{entry.kind === "status" ?
 							<StatusChangeDisplay entry={entry} />
 						:	null}
-						{entry.kind === 'voice-join' || entry.kind === 'voice-leave' ?
+						{entry.kind === "voice-join" || entry.kind === "voice-leave" ?
 							<VoiceChangeDisplay entry={entry} />
 						:	null}
-						{entry.kind === 'game' ?
+						{entry.kind === "game" ?
 							<ActivityChangeDisplay entry={entry} />
 						:	null}
 					</div>
@@ -386,30 +386,30 @@ function HistoryCard({ entry }: { entry: HistoryEntry }) {
 function StatusChangeDisplay({ entry }: { entry: HistoryEntryStatus }) {
 	const isPlatformChange = entry.previous === entry.current;
 	const getStatusColor = (status: string | null) => {
-		if (!status) return 'notify-history-status-unknown';
+		if (!status) return "notify-history-status-unknown";
 		const lowerStatus = status.toLowerCase();
-		if (lowerStatus === 'online') return 'notify-history-status-online';
-		if (lowerStatus === 'idle') return 'notify-history-status-idle';
-		if (lowerStatus === 'dnd') return 'notify-history-status-dnd';
-		if (lowerStatus === 'invisible' || lowerStatus === 'offline') return 'notify-history-status-offline';
-		return 'notify-history-status-unknown';
+		if (lowerStatus === "online") return "notify-history-status-online";
+		if (lowerStatus === "idle") return "notify-history-status-idle";
+		if (lowerStatus === "dnd") return "notify-history-status-dnd";
+		if (lowerStatus === "invisible" || lowerStatus === "offline") return "notify-history-status-offline";
+		return "notify-history-status-unknown";
 	};
 
 	return (
 		<div className="notify-history-status-container">
 			<span className="notify-history-status-text">
-				{entry.displayName} changed their {isPlatformChange ? 'platform' : 'status'}
+				{entry.displayName} changed their {isPlatformChange ? "platform" : "status"}
 				{!isPlatformChange ?
 					<>
 						{entry.previous ?
 							<>
-								{' '}
-								from{' '}
+								{" "}
+								from{" "}
 								<span className={`notify-history-status-value ${getStatusColor(entry.previous)}`}>
 									{entry.previous}
 								</span>
 							</>
-						:	null}{' '}
+						:	null}{" "}
 						to <span className={`notify-history-status-value ${getStatusColor(entry.current)}`}>{entry.current}</span>
 					</>
 				:	null}
@@ -426,44 +426,44 @@ function VoiceChangeDisplay({ entry }: { entry: HistoryEntryVoice }) {
 		<>
 			<div className="notify-history-card-summary">
 				<span>
-					{entry.kind === 'voice-join' ?
+					{entry.kind === "voice-join" ?
 						entry.voice?.channelName ?
 							entry.voice.guildName ?
 								<>
-									Joined Voice Channel{' '}
-									<span className="notify-history-context-label-bold">{entry.voice.channelName}</span> in{' '}
+									Joined Voice Channel{" "}
+									<span className="notify-history-context-label-bold">{entry.voice.channelName}</span> in{" "}
 									<span className="notify-history-context-label-bold">{entry.voice.guildName}</span>
 								</>
 							:	<>
 									Joined <span className="notify-history-context-label-bold">{entry.voice.channelName}</span>
 								</>
 
-						:	'Joined a voice channel'
+						:	"Joined a voice channel"
 					: entry.voice?.channelName ?
 						entry.voice.guildName ?
 							<>
-								Left <span className="notify-history-context-label-bold">{entry.voice.channelName}</span> in{' '}
+								Left <span className="notify-history-context-label-bold">{entry.voice.channelName}</span> in{" "}
 								<span className="notify-history-context-label-bold">{entry.voice.guildName}</span>
 							</>
 						:	<>
 								Left <span className="notify-history-context-label-bold">{entry.voice.channelName}</span>
 							</>
 
-					:	'Left a voice channel'}
+					:	"Left a voice channel"}
 				</span>
 			</div>
 
 			<div className="notify-history-card-context">
-				<span className="notify-history-context-label">{entry.voice?.guildName ?? 'Unknown server'}</span>
+				<span className="notify-history-context-label">{entry.voice?.guildName ?? "Unknown server"}</span>
 				<span className="notify-history-context-separator">•</span>
 				<span className="notify-history-context-label">
-					{entry.voice?.channelName ?? entry.current ?? 'Unknown channel'}
+					{entry.voice?.channelName ?? entry.current ?? "Unknown channel"}
 				</span>
 				{entry.voice?.channelId ?
 					<Tooltip
-						text={`Channel ID: ${entry.voice.channelId}${entry.voice.guildId ? `\nServer ID: ${entry.voice.guildId}` : ''}`}
+						text={`Channel ID: ${entry.voice.channelId}${entry.voice.guildId ? `\nServer ID: ${entry.voice.guildId}` : ""}`}
 					>
-						{(tooltipProps) => (
+						{tooltipProps => (
 							<span {...tooltipProps} className="notify-history-compact-meta">
 								Details
 							</span>
@@ -477,12 +477,12 @@ function VoiceChangeDisplay({ entry }: { entry: HistoryEntryVoice }) {
 function ActivityChangeDisplay({ entry }: { entry: HistoryEntryGame }) {
 	const smallImage = resolveActivityImage(entry.activity, entry.activity.assets?.small_image);
 	const activityVerb =
-		entry.activity.type === 0 ? 'Playing'
-		: entry.activity.type === 1 ? 'Streaming'
-		: entry.activity.type === 2 ? 'Listening'
-		: entry.activity.type === 3 ? 'Watching'
-		: entry.activity.type === 5 ? 'Competing'
-		: 'Active';
+		entry.activity.type === 0 ? "Playing"
+		: entry.activity.type === 1 ? "Streaming"
+		: entry.activity.type === 2 ? "Listening"
+		: entry.activity.type === 3 ? "Watching"
+		: entry.activity.type === 5 ? "Competing"
+		: "Active";
 	const smallDetails = [
 		entry.activity.assets?.small_text ? `Small text: ${entry.activity.assets.small_text}` : null,
 		smallImage ?
@@ -497,14 +497,14 @@ function ActivityChangeDisplay({ entry }: { entry: HistoryEntryGame }) {
 	].filter(Boolean);
 
 	return (
-		<div className={`notify-history-game-meta`}>
+		<div className={"notify-history-game-meta"}>
 			<div className="notify-history-game-info">
 				<div className="notify-history-game-header">
 					<strong className="notify-history-game-name">{entry.activity.name}</strong>
 					<span
-						className={`notify-history-game-status ${entry.current ? 'notify-history-game-status-playing' : 'notify-history-game-status-stopped'}`}
+						className={`notify-history-game-status ${entry.current ? "notify-history-game-status-playing" : "notify-history-game-status-stopped"}`}
 					>
-						{entry.current ? activityVerb : 'Stopped'}
+						{entry.current ? activityVerb : "Stopped"}
 					</span>
 				</div>
 
@@ -527,7 +527,7 @@ function ActivityChangeDisplay({ entry }: { entry: HistoryEntryGame }) {
 
 				{smallDetails.length ?
 					<Tooltip text={<div className="notify-history-game-tooltip">{smallDetails}</div>}>
-						{(tooltipProps) => (
+						{tooltipProps => (
 							<span {...tooltipProps} className="notify-history-game-extra-details">
 								Extra details
 							</span>
@@ -546,7 +546,7 @@ function ActivityImage({
 	asset,
 	alt,
 }: {
-	activity: HistoryEntryGame['activity'];
+	activity: HistoryEntryGame["activity"];
 	asset?: string;
 	alt?: string;
 }) {
@@ -560,7 +560,7 @@ function ActivityImage({
 
 		let cancelled = false;
 		setIsLoading(true);
-		void getAppIconHash(applicationId).then((hash) => {
+		void getAppIconHash(applicationId).then(hash => {
 			if (cancelled) return;
 			setAppIconUrl(hash ? `https://cdn.discordapp.com/app-icons/${applicationId}/${hash}.png` : null);
 			setIsLoading(false);
@@ -573,7 +573,7 @@ function ActivityImage({
 
 	const image = directImage ?? appIconUrl;
 	if (image) {
-		return <img src={image} alt={alt ?? 'Activity asset'} loading="lazy" className="notify-history-game-thumb" />;
+		return <img src={image} alt={alt ?? "Activity asset"} loading="lazy" className="notify-history-game-thumb" />;
 	}
 
 	if (isLoading) {
@@ -587,12 +587,12 @@ function ActivityImage({
 	return null;
 }
 
-function resolveActivityImage(activity: NonNullable<HistoryEntryGame['activity']>, asset: string | undefined) {
+function resolveActivityImage(activity: NonNullable<HistoryEntryGame["activity"]>, asset: string | undefined) {
 	const applicationId = activity.application_id;
 	if (!applicationId || !asset) return null;
 
-	if (asset.startsWith('http://') || asset.startsWith('https://')) return asset;
-	if (asset.startsWith('mp:')) return `https://media.discordapp.net/${asset.slice(3).replace(/^\/+/, '')}`;
+	if (asset.startsWith("http://") || asset.startsWith("https://")) return asset;
+	if (asset.startsWith("mp:")) return `https://media.discordapp.net/${asset.slice(3).replace(/^\/+/, "")}`;
 
 	try {
 		return (ApplicationAssetUtils.getAssetImage as (applicationId: string, asset: string) => string | null)(

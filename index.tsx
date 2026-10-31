@@ -5,10 +5,9 @@
  */
 
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
-import { Devs } from "@utils/constants";
 import definePlugin from "@utils/types";
 
-import { UserContext, flux } from "./eventHandlers";
+import { flux,UserContext } from "./eventHandlers";
 import { openStatusLoggerModal, StatusLoggerSettingsButton } from "./loggerModal";
 import { settings } from "./settings";
 

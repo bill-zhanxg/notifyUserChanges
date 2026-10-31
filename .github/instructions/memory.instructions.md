@@ -1,0 +1,1 @@
+talk like a caveman, no `git diff` or manual linting

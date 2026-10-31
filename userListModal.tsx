@@ -4,14 +4,14 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { RenderModalProps } from '@vencord/discord-types';
-import { findStoreLazy } from '@webpack';
-import { Button, Constants, Forms, Modal, openModal, React, RestAPI, TextInput, UserStore } from '@webpack/common';
+import { RenderModalProps } from "@vencord/discord-types";
+import { findStoreLazy } from "@webpack";
+import { Button, Constants, Forms, Modal, openModal, React, RestAPI, TextInput, UserStore } from "@webpack/common";
 
-import { HistoryEntry, useHistory } from './history';
-import { settings } from './settings';
+import { HistoryEntry, useHistory } from "./history";
+import { settings } from "./settings";
 
-const GuildStore = findStoreLazy('GuildStore') as {
+const GuildStore = findStoreLazy("GuildStore") as {
 	getGuilds(): Record<string, { id: string }>;
 };
 
@@ -35,24 +35,24 @@ type DiscordMember = {
 };
 
 export function openUserListModal() {
-	openModal((modalProps) => <UserListModal {...modalProps} />);
+	openModal(modalProps => <UserListModal {...modalProps} />);
 }
 
-function getIds(setting: 'userIds' | 'watchlistUserIds') {
+function getIds(setting: "userIds" | "watchlistUserIds") {
 	return settings.store[setting]
-		.split(',')
-		.map((id) => id.trim())
+		.split(",")
+		.map(id => id.trim())
 		.filter(Boolean);
 }
 
 function getManagedUsers(ids: string[], history: HistoryEntry[]) {
-	return ids.map((id) => {
+	return ids.map(id => {
 		const user = UserStore.getUser(id);
-		const historyEntry = history.find((entry) => entry.userId === id);
+		const historyEntry = history.find(entry => entry.userId === id);
 		return {
 			id,
-			username: user?.username ?? historyEntry?.username ?? 'Unknown user',
-			displayName: user?.globalName ?? historyEntry?.displayName ?? 'Unknown user',
+			username: user?.username ?? historyEntry?.username ?? "Unknown user",
+			displayName: user?.globalName ?? historyEntry?.displayName ?? "Unknown user",
 			avatarUrl: user?.getAvatarURL(void 0, 64, true) ?? historyEntry?.avatarUrl,
 		};
 	});
@@ -77,7 +77,7 @@ async function searchDiscordUsers(query: string): Promise<ManagedUser[]> {
 	if (!guilds.length) return [];
 
 	const responses = await Promise.all(
-		guilds.map(async (guild) => {
+		guilds.map(async guild => {
 			try {
 				const response = await RestAPI.get({
 					url: `/guilds/${guild.id}/members/search?query=${encodeURIComponent(query)}&limit=100`,
@@ -108,14 +108,14 @@ function UserListModal(props: RenderModalProps) {
 }
 
 function UserListSettings({ history }: { history: HistoryEntry[] }) {
-	const [, refresh] = React.useReducer((value) => value + 1, 0);
-	const [query, setQuery] = React.useState('');
+	const [, refresh] = React.useReducer(value => value + 1, 0);
+	const [query, setQuery] = React.useState("");
 	const [searchResults, setSearchResults] = React.useState<ManagedUser[]>([]);
 	const [searching, setSearching] = React.useState(false);
 	const [searchError, setSearchError] = React.useState<string>();
 	const [selected, setSelected] = React.useState<Set<string>>(new Set());
-	const notifyIds = getIds('userIds');
-	const watchlistIds = getIds('watchlistUserIds');
+	const notifyIds = getIds("userIds");
+	const watchlistIds = getIds("watchlistUserIds");
 	const managedIds = new Set([...notifyIds, ...watchlistIds]);
 
 	React.useEffect(() => {
@@ -131,16 +131,16 @@ function UserListSettings({ history }: { history: HistoryEntry[] }) {
 		setSearching(true);
 		setSearchError(undefined);
 		void searchDiscordUsers(search)
-			.then((users) => {
+			.then(users => {
 				if (!active) return;
-				setSearchResults(users.filter((user) => !managedIds.has(user.id)).slice(0, 20));
+				setSearchResults(users.filter(user => !managedIds.has(user.id)).slice(0, 20));
 				setSearching(false);
 			})
 			.catch(() => {
 				if (!active) return;
 				setSearchResults([]);
 				setSearching(false);
-				setSearchError('Discord search failed. Try a different query or paste a user ID.');
+				setSearchError("Discord search failed. Try a different query or paste a user ID.");
 			});
 
 		return () => {
@@ -148,21 +148,21 @@ function UserListSettings({ history }: { history: HistoryEntry[] }) {
 		};
 	}, [query, settings.store.userIds, settings.store.watchlistUserIds]);
 
-	function updateList(setting: 'userIds' | 'watchlistUserIds', ids: string[]) {
-		settings.store[setting] = ids.join(',');
+	function updateList(setting: "userIds" | "watchlistUserIds", ids: string[]) {
+		settings.store[setting] = ids.join(",");
 		setSelected(new Set());
 		refresh();
 	}
 
-	function addUser(userId: string, setting: 'userIds' | 'watchlistUserIds') {
+	function addUser(userId: string, setting: "userIds" | "watchlistUserIds") {
 		if (!/^\d{15,25}$/.test(userId) || managedIds.has(userId)) return;
 		updateList(setting, [...getIds(setting), userId]);
 	}
 
-	function removeSelected(setting: 'userIds' | 'watchlistUserIds') {
+	function removeSelected(setting: "userIds" | "watchlistUserIds") {
 		updateList(
 			setting,
-			getIds(setting).filter((id) => !selected.has(id)),
+			getIds(setting).filter(id => !selected.has(id)),
 		);
 	}
 
@@ -178,13 +178,13 @@ function UserListSettings({ history }: { history: HistoryEntry[] }) {
 					<Forms.FormText>{searchError}</Forms.FormText>
 				: query.trim().length >= 2 && !searchResults.length ?
 					<Forms.FormText>No Discord users found.</Forms.FormText>
-				:	searchResults.map((user) => (
+				:	searchResults.map(user => (
 						<div className="notify-user-recommendation" key={user.id}>
 							<UserRow user={user} />
-							<Button size={Button.Sizes.SMALL} onClick={() => addUser(user.id, 'userIds')}>
+							<Button size={Button.Sizes.SMALL} onClick={() => addUser(user.id, "userIds")}>
 								Notify
 							</Button>
-							<Button size={Button.Sizes.SMALL} onClick={() => addUser(user.id, 'watchlistUserIds')}>
+							<Button size={Button.Sizes.SMALL} onClick={() => addUser(user.id, "watchlistUserIds")}>
 								Watchlist
 							</Button>
 						</div>
@@ -195,14 +195,14 @@ function UserListSettings({ history }: { history: HistoryEntry[] }) {
 				<Button
 					size={Button.Sizes.SMALL}
 					disabled={!/^\d{15,25}$/.test(query.trim())}
-					onClick={() => addUser(query.trim(), 'userIds')}
+					onClick={() => addUser(query.trim(), "userIds")}
 				>
 					Add ID to notify
 				</Button>
 				<Button
 					size={Button.Sizes.SMALL}
 					disabled={!/^\d{15,25}$/.test(query.trim())}
-					onClick={() => addUser(query.trim(), 'watchlistUserIds')}
+					onClick={() => addUser(query.trim(), "watchlistUserIds")}
 				>
 					Add ID to watchlist
 				</Button>
@@ -213,14 +213,14 @@ function UserListSettings({ history }: { history: HistoryEntry[] }) {
 					users={getManagedUsers(notifyIds, history)}
 					selected={selected}
 					setSelected={setSelected}
-					onRemove={() => removeSelected('userIds')}
+					onRemove={() => removeSelected("userIds")}
 				/>
 				<UserList
 					title="Watchlist users"
 					users={getManagedUsers(watchlistIds, history)}
 					selected={selected}
 					setSelected={setSelected}
-					onRemove={() => removeSelected('watchlistUserIds')}
+					onRemove={() => removeSelected("watchlistUserIds")}
 				/>
 			</div>
 		</div>
@@ -264,14 +264,14 @@ function UserList({
 				<Button
 					color={Button.Colors.RED}
 					size={Button.Sizes.SMALL}
-					disabled={!users.some((user) => selected.has(user.id))}
+					disabled={!users.some(user => selected.has(user.id))}
 					onClick={onRemove}
 				>
 					Remove selected
 				</Button>
 			</div>
 			{users.length ?
-				users.map((user) => (
+				users.map(user => (
 					<label className="notify-user-list-item" key={user.id}>
 						<input
 							type="checkbox"

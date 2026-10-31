@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import type { SVGProps } from 'react';
+import type { SVGProps } from "react";
 
 export function WatchlistAddIcon(props: SVGProps<SVGSVGElement>) {
 	return (

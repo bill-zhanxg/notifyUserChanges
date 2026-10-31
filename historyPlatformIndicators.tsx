@@ -1,9 +1,15 @@
-import desktopIcon from 'file://platformIndicators/icons/desktopIcon.svg?minify';
-import embeddedIcon from 'file://platformIndicators/icons/embeddedIcon.svg?minify';
-import mobileIcon from 'file://platformIndicators/icons/mobileIcon.svg?minify';
-import webIcon from 'file://platformIndicators/icons/webIcon.svg?minify';
+/*
+ * Vencord, a Discord client mod
+ * Copyright (c) 2026 Vendicated and contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 
-import { getStatusColor, PlatformSnapshot } from './history';
+import desktopIcon from "file://platformIndicators/icons/desktopIcon.svg?minify";
+import embeddedIcon from "file://platformIndicators/icons/embeddedIcon.svg?minify";
+import mobileIcon from "file://platformIndicators/icons/mobileIcon.svg?minify";
+import webIcon from "file://platformIndicators/icons/webIcon.svg?minify";
+
+import { getStatusColor, PlatformSnapshot } from "./history";
 
 const platformIcons = {
 	desktop: desktopIcon,
@@ -14,7 +20,7 @@ const platformIcons = {
 };
 
 function getPlatformLabel(platform: string) {
-	if (platform === 'embedded' || platform === 'console') return 'Console';
+	if (platform === "embedded" || platform === "console") return "Console";
 	return platform[0].toUpperCase() + platform.slice(1);
 }
 
@@ -27,10 +33,10 @@ export function HistoryPlatformIndicators({ platforms }: { platforms: NonNullabl
 				const icon = platformIcons[platform as keyof typeof platformIcons] ?? desktopIcon;
 
 				return (
-					<span className="notify-history-platform-pill" style={{ borderColor: getStatusColor(status) }}>
+					<span className="notify-history-platform-pill" style={{ borderColor: getStatusColor(status) }} key={platform + status}>
 						<img
 							className="notify-history-platform-icon"
-							src={'data:image/svg+xml;utf8,' + encodeURIComponent(icon.replace('#123456', getStatusColor(status)))}
+							src={"data:image/svg+xml;utf8," + encodeURIComponent(icon.replace("#123456", getStatusColor(status)))}
 							alt=""
 						/>
 						<span>{getPlatformLabel(platform)}</span>
