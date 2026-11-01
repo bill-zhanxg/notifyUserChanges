@@ -6,14 +6,14 @@
 
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { showNotification } from "@api/Notifications";
-import type { Channel, User } from "@vencord/discord-types";
+import type { Channel, DiscordPlatform,User } from "@vencord/discord-types";
 import { Menu, React, SelectedChannelStore, UserStore } from "@webpack/common";
 
 import { NotificationsOffIcon } from "./components/NotificationsOffIcon";
 import { NotificationsOnIcon } from "./components/NotificationsOnIcon";
 import { WatchlistAddIcon, WatchlistRemoveIcon } from "./components/WatchlistIcons";
-import { getStatusColor, recordGameEntry, recordStatusEntry, recordVoiceEntry, resolveVoiceContext } from "./history";
-import { PlatformIndicator } from "./platformIndicators";
+import { getStatusColor, PlatformSnapshot, recordGameEntry, recordStatusEntry, recordVoiceEntry, resolveVoiceContext } from "./history";
+import { PlatformIndicators } from "./platformIndicators";
 import { settings } from "./settings";
 import { PresenceUpdate, VoiceState } from "./types";
 
@@ -67,13 +67,15 @@ function toggleUserWatchlist(userId: string) {
 	settings.store.watchlistUserIds = watchlistUserIds.join(",");
 }
 
-function getRichBody(user: User, text: string | React.ReactNode) {
+function getRichBody(user: User, text: string | React.ReactNode, platformSnapshot?: PlatformSnapshot[]) {
 	return (
 		<div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px" }}>
 			<span>{text}</span>
-			<div style={{ position: "relative" }}>
-				<PlatformIndicator user={user} style={{ position: "absolute", top: "-8px", right: "-10px" }} />
-			</div>
+			{platformSnapshot && (
+				<div style={{ position: "relative" }}>
+					<PlatformIndicators statusMap={platformSnapshot.reduce((acc, { platform, status }) => { acc[platform] = status; return acc; }, {})} small={true} style={{ position: "absolute", top: "-8px", right: "-10px" }} />
+				</div>
+			)}
 		</div>
 	);
 }
@@ -224,9 +226,9 @@ function getActivitySettings(type: number | null) {
 	}
 }
 
-function getPlatformSnapshot(clientStatus: NonNullable<PresenceUpdate["clientStatus"]>) {
+function getPlatformSnapshot(clientStatus: NonNullable<PresenceUpdate["clientStatus"]>): PlatformSnapshot[] {
 	return Object.entries(clientStatus)
-		.map(([platform, platformStatus]) => ({ platform, status: platformStatus }))
+		.map(([platform, platformStatus]) => ({ platform: platform as DiscordPlatform, status: platformStatus }))
 		.sort((a, b) => a.platform.localeCompare(b.platform));
 }
 
@@ -301,7 +303,7 @@ export const flux = {
 						title: `${name} changed status`,
 						body: `They are now ${status}`,
 						noPersist: !settings.store.persistNotifications,
-						richBody: getRichBody(user, `${name}'s status is now ${status}`),
+						richBody: getRichBody(user, `${name}'s status is now ${status}`, platformSnapshot),
 						icon: user.getAvatarURL(void 0, 80, true),
 						color: getStatusColor(status),
 					});
@@ -310,7 +312,7 @@ export const flux = {
 						title: `${name} changed platform`,
 						body: `${name}'s connected platforms changed`,
 						noPersist: !settings.store.persistNotifications,
-						richBody: getRichBody(user, `${name}'s connected platforms changed`),
+						richBody: getRichBody(user, `${name}'s connected platforms changed`, platformSnapshot),
 						icon: user.getAvatarURL(void 0, 80, true),
 						color: "#5865f2",
 					});
@@ -351,6 +353,7 @@ export const flux = {
 						richBody: getRichBody(
 							user,
 							activity ? `${name} is now ${activity}` : `${name} stopped ${previousActivityLabel ?? "their activity"}`,
+                            platformSnapshot,
 						),
 						icon: user.getAvatarURL(void 0, 80, true),
 						color: activity ? "#5865f2" : "#747f8d",

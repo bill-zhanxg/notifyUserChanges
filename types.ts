@@ -4,18 +4,15 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-export interface PresenceUpdate {
+import type { ClientStatusMap } from "@vencord/discord-types";
+
+ export interface PresenceUpdate {
     user: {
         id: string;
         username?: string;
         global_name?: string;
     };
-    clientStatus: {
-        desktop?: string;
-        web?: string;
-        mobile?: string;
-        console?: string;
-    };
+    clientStatus?: ClientStatusMap;
     guildId?: string;
     status: string;
     broadcast?: any; // what's this?

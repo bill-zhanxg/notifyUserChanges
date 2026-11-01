@@ -5,6 +5,7 @@
  */
 
 import * as DataStore from "@api/DataStore";
+import { DiscordPlatform, OnlineStatus } from "@vencord/discord-types";
 import { findStoreLazy } from "@webpack";
 import { useEffect, useReducer, useState } from "@webpack/common";
 
@@ -37,8 +38,8 @@ export const HISTORY_KEY = "notify-user-changes-history";
 export type NotificationKind = "voice-join" | "voice-leave" | "status" | "game";
 
 export type PlatformSnapshot = {
-	platform: string;
-	status: string;
+	platform: DiscordPlatform;
+	status: OnlineStatus;
 };
 
 export type VoiceContext = {
