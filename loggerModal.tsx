@@ -8,13 +8,13 @@ import "./style.css";
 
 import { Button } from "@components/Button";
 import { Card } from "@components/Card";
+import { Paragraph } from "@components/Paragraph";
 import { copyToClipboard } from "@utils/clipboard";
 import { classes } from "@utils/misc";
 import { RenderModalProps } from "@vencord/discord-types";
 import {
 	ApplicationAssetUtils,
 	ConfirmModal,
-	Forms,
 	Modal,
 	openModal,
 	React,
@@ -125,17 +125,17 @@ export function StatusLoggerSettingsButton() {
 
 	return (
 		<div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-			<Forms.FormText>
+			<Paragraph>
 				Open the status logger to browse, search, filter, and clear the locally stored notification database.
-			</Forms.FormText>
+			</Paragraph>
 			<div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
 				<Button onClick={openStatusLoggerModal}>Open status logger</Button>
 				<Button onClick={openUserListModal}>Manage notify users</Button>
-				<Button color={Button.Colors.RED} disabled={!history.length} onClick={clearHistory}>
+				<Button variant="dangerPrimary" disabled={!history.length} onClick={clearHistory}>
 					Clear history
 				</Button>
 			</div>
-			<Forms.FormText>Current stored entries: {history.length}</Forms.FormText>
+			<Paragraph>Current stored entries: {history.length}</Paragraph>
 		</div>
 	);
 }
@@ -219,12 +219,12 @@ function HistoryModal(props: RenderModalProps) {
 			<div className="notify-history-root">
 				<div className="notify-history-hero">
 					<div>
-						<Forms.FormText className="notify-history-kicker">Local status database</Forms.FormText>
+						<Paragraph className="notify-history-kicker">Local status database</Paragraph>
 						<h3 className="notify-history-heading">Notify User History Logs</h3>
-						<Forms.FormText className="notify-history-description">
+						<Paragraph className="notify-history-description">
 							Every notification is stored locally with the activity snapshot, channel context, and platform state so
 							you can review it later without relying on toast history.
-						</Forms.FormText>
+						</Paragraph>
 					</div>
 				</div>
 
@@ -275,10 +275,10 @@ function HistoryModal(props: RenderModalProps) {
 				</div>
 
 				<div className="notify-history-results-container">
-					<Forms.FormText className="notify-history-results">
+					<Paragraph className="notify-history-results">
 						Showing {filtered.length ? pageStart + 1 : 0}-{Math.min(pageStart + eventsPerPage, filtered.length)} of{" "}
 						{filtered.length} filtered events ({history.length} total).
-					</Forms.FormText>
+					</Paragraph>
 
 					{filtered.length > eventsPerPage ?
 						<div className="notify-history-pagination" role="group" aria-label="History pagination">
@@ -289,9 +289,9 @@ function HistoryModal(props: RenderModalProps) {
 							>
 								&#60;
 							</Button>
-							<Forms.FormText className="notify-history-page-indicator">
+							<Paragraph className="notify-history-page-indicator">
 								Page {clampedPage + 1} / {totalPages}
-							</Forms.FormText>
+							</Paragraph>
 							<Button
 								className="notify-history-page-button"
 								disabled={clampedPage >= totalPages - 1}
@@ -309,7 +309,7 @@ function HistoryModal(props: RenderModalProps) {
 							<HistoryCard key={entry.id} entry={entry} />
 						))}
 					</div>
-				:	<Forms.FormText>No matching history entries.</Forms.FormText>}
+				:	<Paragraph>No matching history entries.</Paragraph>}
 			</div>
 		</Modal>
 	);

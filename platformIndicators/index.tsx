@@ -77,6 +77,7 @@ const Icons: Record<DiscordPlatform, IconData> = {
     web: iconData(webIcon),
     mobile: iconData(mobileIcon),
     embedded: iconData(embeddedIcon),
+    vr: iconData(embeddedIcon),
 };
 
 function iconData(svg: string, size: number = 20): IconData {
@@ -149,6 +150,7 @@ function getBadges({ userId }: BadgeUserArgs): ProfileBadge[] {
         const icon = Icons[platform as DiscordPlatform] ?? Icons.desktop;
 
         return {
+            id: `vc-platform-indicator-${platform}`,
             description: tooltip,
             iconSrc: "data:image/svg+xml;utf8," + encodeURIComponent(icon.svg.replace("#123456", colorMap[status] ?? colorMap.offline)),
             props: {
@@ -187,6 +189,7 @@ export const PlatformIndicator = ({ user, small = false, style = {} }: { user: U
 };
 
 const badge: ProfileBadge = {
+    id: "vc-platform-indicator-wrapper",
     getBadges,
     position: BadgePosition.START,
 };

@@ -4,9 +4,12 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { Button } from "@components/Button";
+import { Heading } from "@components/Heading";
+import { Paragraph } from "@components/Paragraph";
 import { RenderModalProps } from "@vencord/discord-types";
 import { findStoreLazy } from "@webpack";
-import { Button, Constants, Forms, Modal, openModal, React, RestAPI, TextInput, UserStore } from "@webpack/common";
+import { Constants, Modal, openModal, React, RestAPI, TextInput, UserStore } from "@webpack/common";
 
 import { HistoryEntry, useHistory } from "./history";
 import { settings } from "./settings";
@@ -168,23 +171,23 @@ function UserListSettings({ history }: { history: HistoryEntry[] }) {
 
 	return (
 		<div className="notify-user-settings">
-			<Forms.FormTitle tag="h3">Notify and watchlist users</Forms.FormTitle>
-			<Forms.FormText>Search Discord members or paste a Discord user ID, then add them to one list.</Forms.FormText>
+			<Heading tag="h3">Notify and watchlist users</Heading>
+			<Paragraph>Search Discord members or paste a Discord user ID, then add them to one list.</Paragraph>
 			<TextInput value={query} onChange={setQuery} placeholder="Search username or user ID..." />
 			<div className="notify-user-recommendations">
 				{searching ?
-					<Forms.FormText>Searching Discord...</Forms.FormText>
+					<Paragraph>Searching Discord...</Paragraph>
 				: searchError ?
-					<Forms.FormText>{searchError}</Forms.FormText>
+					<Paragraph>{searchError}</Paragraph>
 				: query.trim().length >= 2 && !searchResults.length ?
-					<Forms.FormText>No Discord users found.</Forms.FormText>
+					<Paragraph>No Discord users found.</Paragraph>
 				:	searchResults.map(user => (
 						<div className="notify-user-recommendation" key={user.id}>
 							<UserRow user={user} />
-							<Button size={Button.Sizes.SMALL} onClick={() => addUser(user.id, "userIds")}>
+							<Button size="small" onClick={() => addUser(user.id, "userIds")}>
 								Notify
 							</Button>
-							<Button size={Button.Sizes.SMALL} onClick={() => addUser(user.id, "watchlistUserIds")}>
+							<Button size="small" onClick={() => addUser(user.id, "watchlistUserIds")}>
 								Watchlist
 							</Button>
 						</div>
@@ -193,14 +196,14 @@ function UserListSettings({ history }: { history: HistoryEntry[] }) {
 			</div>
 			<div className="notify-user-add-id">
 				<Button
-					size={Button.Sizes.SMALL}
+					size="small"
 					disabled={!/^\d{15,25}$/.test(query.trim())}
 					onClick={() => addUser(query.trim(), "userIds")}
 				>
 					Add ID to notify
 				</Button>
 				<Button
-					size={Button.Sizes.SMALL}
+					size="small"
 					disabled={!/^\d{15,25}$/.test(query.trim())}
 					onClick={() => addUser(query.trim(), "watchlistUserIds")}
 				>
@@ -258,12 +261,12 @@ function UserList({
 	return (
 		<section className="notify-user-list">
 			<div className="notify-user-list-header">
-				<Forms.FormTitle tag="h4">
+				<Heading tag="h4">
 					{title} ({users.length})
-				</Forms.FormTitle>
+				</Heading>
 				<Button
-					color={Button.Colors.RED}
-					size={Button.Sizes.SMALL}
+					variant="dangerPrimary"
+					size="small"
 					disabled={!users.some(user => selected.has(user.id))}
 					onClick={onRemove}
 				>
@@ -286,7 +289,7 @@ function UserList({
 						<UserRow user={user} />
 					</label>
 				))
-			:	<Forms.FormText>No users added.</Forms.FormText>}
+			:	<Paragraph>No users added.</Paragraph>}
 		</section>
 	);
 }

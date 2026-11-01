@@ -4,34 +4,33 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { NavContextMenuPatchCallback } from '@api/ContextMenu';
-import { showNotification } from '@api/Notifications';
-import { Menu, React, SelectedChannelStore, UserStore } from '@webpack/common';
+import { NavContextMenuPatchCallback } from "@api/ContextMenu";
+import { showNotification } from "@api/Notifications";
+import type { Channel, User } from "@vencord/discord-types";
+import { Menu, React, SelectedChannelStore, UserStore } from "@webpack/common";
 
-import { NotificationsOffIcon } from './components/NotificationsOffIcon';
-import { NotificationsOnIcon } from './components/NotificationsOnIcon';
-import { WatchlistAddIcon, WatchlistRemoveIcon } from './components/WatchlistIcons';
-import { getStatusColor, recordGameEntry, recordStatusEntry, recordVoiceEntry, resolveVoiceContext } from './history';
-import { PlatformIndicator } from './platformIndicators';
-import { settings } from './settings';
-import { PresenceUpdate, VoiceState } from './types';
-
-import type { Channel, User } from '@vencord/discord-types';
+import { NotificationsOffIcon } from "./components/NotificationsOffIcon";
+import { NotificationsOnIcon } from "./components/NotificationsOnIcon";
+import { WatchlistAddIcon, WatchlistRemoveIcon } from "./components/WatchlistIcons";
+import { getStatusColor, recordGameEntry, recordStatusEntry, recordVoiceEntry, resolveVoiceContext } from "./history";
+import { PlatformIndicator } from "./platformIndicators";
+import { settings } from "./settings";
+import { PresenceUpdate, VoiceState } from "./types";
 
 function getUserIdList() {
 	try {
-		return settings.store.userIds.split(',').filter(Boolean);
+		return settings.store.userIds.split(",").filter(Boolean);
 	} catch {
-		settings.store.userIds = '';
+		settings.store.userIds = "";
 		return [];
 	}
 }
 
 function getWatchlistUserIdList() {
 	try {
-		return settings.store.watchlistUserIds.split(',').filter(Boolean);
+		return settings.store.watchlistUserIds.split(",").filter(Boolean);
 	} catch {
-		settings.store.watchlistUserIds = '';
+		settings.store.watchlistUserIds = "";
 		return [];
 	}
 }
@@ -46,10 +45,10 @@ function toggleUserNotify(userId: string) {
 		const watchlistIndex = watchlistUserIds.indexOf(userId);
 		if (watchlistIndex !== -1) {
 			watchlistUserIds.splice(watchlistIndex, 1);
-			settings.store.watchlistUserIds = watchlistUserIds.join(',');
+			settings.store.watchlistUserIds = watchlistUserIds.join(",");
 		}
 	}
-	settings.store.userIds = userIds.join(',');
+	settings.store.userIds = userIds.join(",");
 }
 
 function toggleUserWatchlist(userId: string) {
@@ -62,18 +61,18 @@ function toggleUserWatchlist(userId: string) {
 		const userIndex = userIds.indexOf(userId);
 		if (userIndex !== -1) {
 			userIds.splice(userIndex, 1);
-			settings.store.userIds = userIds.join(',');
+			settings.store.userIds = userIds.join(",");
 		}
 	}
-	settings.store.watchlistUserIds = watchlistUserIds.join(',');
+	settings.store.watchlistUserIds = watchlistUserIds.join(",");
 }
 
 function getRichBody(user: User, text: string | React.ReactNode) {
 	return (
-		<div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
+		<div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px" }}>
 			<span>{text}</span>
-			<div style={{ position: 'relative' }}>
-				<PlatformIndicator user={user} style={{ position: 'absolute', top: '-8px', right: '-10px' }} />
+			<div style={{ position: "relative" }}>
+				<PlatformIndicator user={user} style={{ position: "absolute", top: "-8px", right: "-10px" }} />
 			</div>
 		</div>
 	);
@@ -98,10 +97,10 @@ function triggerVoiceNotification(
 					voice.guildName ?
 						`Joined ${voice.channelName} in ${voice.guildName}`
 					:	`Joined ${voice.channelName}`
-				:	'Joined a voice channel';
+				:	"Joined a voice channel";
 
 			recordVoiceEntry({
-				kind: 'voice-join',
+				kind: "voice-join",
 				userId,
 				username: user.username ?? userId,
 				displayName,
@@ -119,7 +118,7 @@ function triggerVoiceNotification(
 					noPersist: !settings.store.persistNotifications,
 					richBody: getRichBody(user, body),
 					icon: user.getAvatarURL(void 0, 80, true),
-					color: '#43b581',
+					color: "#43b581",
 				});
 		}
 	} else {
@@ -129,10 +128,10 @@ function triggerVoiceNotification(
 				voice.guildName ?
 					`Left ${voice.channelName} in ${voice.guildName}`
 				:	`Left ${voice.channelName}`
-			:	'Left a voice channel';
+			:	"Left a voice channel";
 
 		recordVoiceEntry({
-			kind: 'voice-leave',
+			kind: "voice-leave",
 			userId,
 			username: user.username ?? userId,
 			displayName,
@@ -150,7 +149,7 @@ function triggerVoiceNotification(
 				noPersist: !settings.store.persistNotifications,
 				richBody: getRichBody(user, body),
 				icon: user.getAvatarURL(void 0, 80, true),
-				color: '#f04747',
+				color: "#f04747",
 			});
 	}
 }
@@ -165,7 +164,7 @@ export const UserContext: NavContextMenuPatchCallback = (children, { user }: Use
 	if (!user || user.id === UserStore.getCurrentUser().id) return;
 	const isNotifyOn = getUserIdList().includes(user.id);
 	const isWatchlisted = getWatchlistUserIdList().includes(user.id);
-	const label = isNotifyOn ? "Don't Notify on Changes" : 'Notify on Changes';
+	const label = isNotifyOn ? "Don't Notify on Changes" : "Notify on Changes";
 	const icon = isNotifyOn ? NotificationsOffIcon : NotificationsOnIcon;
 
 	children.splice(
@@ -178,15 +177,15 @@ export const UserContext: NavContextMenuPatchCallback = (children, { user }: Use
 					label={label}
 					action={() => toggleUserNotify(user.id)}
 					icon={icon}
-					leadingAccessory={{ type: 'icon', icon: icon }}
+					leadingAccessory={{ type: "icon", icon: icon }}
 				/>
 			)}
 			{!isNotifyOn && (
 				<Menu.MenuItem
 					id="toggle-notify-watchlist-user"
-					label={isWatchlisted ? 'Remove from Watchlist' : 'Add to Watchlist'}
+					label={isWatchlisted ? "Remove from Watchlist" : "Add to Watchlist"}
 					action={() => toggleUserWatchlist(user.id)}
-					leadingAccessory={{ type: 'icon', icon: isWatchlisted ? WatchlistRemoveIcon : WatchlistAddIcon }}
+					leadingAccessory={{ type: "icon", icon: isWatchlisted ? WatchlistRemoveIcon : WatchlistAddIcon }}
 				/>
 			)}
 		</Menu.MenuGroup>,
@@ -196,11 +195,11 @@ export const UserContext: NavContextMenuPatchCallback = (children, { user }: Use
 const lastStatuses = new Map<string, string>();
 const lastPlatformSnapshots = new Map<string, string>();
 const lastGames = new Map<string, string | null>();
-const lastActivities = new Map<string, PresenceUpdate['activities'][number] | null>();
+const lastActivities = new Map<string, PresenceUpdate["activities"][number] | null>();
 const lastVoiceChannels = new Map<string, string | null>();
 
-function getActivityLabel(activities: PresenceUpdate['activities']) {
-	const activity = activities.find((activity) => activity.type !== 4);
+function getActivityLabel(activities: PresenceUpdate["activities"]) {
+	const activity = activities.find(activity => activity.type !== 4);
 	if (!activity) return null;
 
 	return activity.state ?? activity.details ?? activity.name ?? null;
@@ -225,7 +224,7 @@ function getActivitySettings(type: number | null) {
 	}
 }
 
-function getPlatformSnapshot(clientStatus: NonNullable<PresenceUpdate['clientStatus']>) {
+function getPlatformSnapshot(clientStatus: NonNullable<PresenceUpdate["clientStatus"]>) {
 	return Object.entries(clientStatus)
 		.map(([platform, platformStatus]) => ({ platform, status: platformStatus }))
 		.sort((a, b) => a.platform.localeCompare(b.platform));
@@ -313,7 +312,7 @@ export const flux = {
 						noPersist: !settings.store.persistNotifications,
 						richBody: getRichBody(user, `${name}'s connected platforms changed`),
 						icon: user.getAvatarURL(void 0, 80, true),
-						color: '#5865f2',
+						color: "#5865f2",
 					});
 			}
 			lastStatuses.set(userId, status);
@@ -321,7 +320,7 @@ export const flux = {
 
 			const activity = getActivityLabel(activities);
 			const previousActivityLabel = lastGames.get(userId) ?? null;
-			const currentActivity = activities.find((activity) => activity.type !== 4) ?? null;
+			const currentActivity = activities.find(activity => activity.type !== 4) ?? null;
 			const previousActivity = lastActivities.get(userId) ?? null;
 			const currentActivitySettings = getActivitySettings(currentActivity?.type ?? null);
 			const previousActivitySettings = getActivitySettings(previousActivity?.type ?? null);
@@ -347,14 +346,14 @@ export const flux = {
 						body:
 							activity ? `They are now ${activity}`
 							: previousActivityLabel ? `They stopped ${previousActivityLabel}`
-							: 'They stopped their activity',
+							: "They stopped their activity",
 						noPersist: !settings.store.persistNotifications,
 						richBody: getRichBody(
 							user,
-							activity ? `${name} is now ${activity}` : `${name} stopped ${previousActivityLabel ?? 'their activity'}`,
+							activity ? `${name} is now ${activity}` : `${name} stopped ${previousActivityLabel ?? "their activity"}`,
 						),
 						icon: user.getAvatarURL(void 0, 80, true),
-						color: activity ? '#5865f2' : '#747f8d',
+						color: activity ? "#5865f2" : "#747f8d",
 					});
 				}
 			}
