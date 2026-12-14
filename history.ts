@@ -205,6 +205,49 @@ export function formatHistoryTimestamp(value: number | string | null | undefined
 	return `${date.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })} at ${clock}`;
 }
 
+export function getSecondaryTimezoneOffset() {
+	const offset = settings.store.secondaryTimezone;
+	return typeof offset === "number" && Number.isFinite(offset) ? offset : null;
+}
+
+export function formatUtcOffset(offset: number) {
+	const sign = offset < 0 ? "-" : "+";
+	const absoluteOffset = Math.abs(offset);
+	const hours = Math.floor(absoluteOffset / 60);
+	const minutes = absoluteOffset % 60;
+	return `UTC${sign}${hours}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""}`;
+}
+
+export function formatHistoryTimestampInOffset(value: number | string | null | undefined, offset: number) {
+	const date = safeDate(value);
+	if (!date) return "Unknown time";
+
+	const now = new Date();
+	const shiftedDate = new Date(date.getTime() + offset * 60000);
+	const shiftedNow = new Date(now.getTime() + offset * 60000);
+	const dateStart = Date.UTC(shiftedDate.getUTCFullYear(), shiftedDate.getUTCMonth(), shiftedDate.getUTCDate());
+	const nowStart = Date.UTC(shiftedNow.getUTCFullYear(), shiftedNow.getUTCMonth(), shiftedNow.getUTCDate());
+	const dayDiff = Math.floor((nowStart - dateStart) / 86400000);
+	const clock = shiftedDate.toLocaleTimeString("en-US", {
+		hour: "numeric",
+		minute: "2-digit",
+		hour12: true,
+		timeZone: "UTC",
+	});
+
+	if (dayDiff === 0) return clock;
+	if (dayDiff === 1) return `Yesterday at ${clock}`;
+	if (dayDiff > 1 && dayDiff < 7) {
+		return `${shiftedDate.toLocaleDateString([], { weekday: "short", timeZone: "UTC" })} at ${clock}`;
+	}
+
+	if (shiftedDate.getUTCFullYear() === shiftedNow.getUTCFullYear()) {
+		return `${shiftedDate.toLocaleDateString([], { day: "numeric", month: "short", timeZone: "UTC" })} at ${clock}`;
+	}
+
+	return `${shiftedDate.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })} at ${clock}`;
+}
+
 export function formatHistoryTimestampTooltip(value: number | string | null | undefined) {
 	const date = safeDate(value);
 	if (!date) return "Unknown time";
@@ -254,7 +297,11 @@ async function persistHistoryEntry(entry: HistoryEntryInput) {
 	});
 
 	if (settings.store.webServerEnabled) {
-		await publishWebServerHistory(await getHistory(), settings.store.eventsPerPage);
+		await publishWebServerHistory(
+			await getHistory(),
+			settings.store.eventsPerPage,
+			getSecondaryTimezoneOffset(),
+		);
 	}
 	historySignals.forEach(signal => signal());
 }
@@ -262,7 +309,7 @@ async function persistHistoryEntry(entry: HistoryEntryInput) {
 export async function clearHistory() {
 	await DataStore.set(HISTORY_KEY, []);
 	if (settings.store.webServerEnabled) {
-		await publishWebServerHistory([], settings.store.eventsPerPage);
+		await publishWebServerHistory([], settings.store.eventsPerPage, getSecondaryTimezoneOffset());
 	}
 	historySignals.forEach(signal => signal());
 }

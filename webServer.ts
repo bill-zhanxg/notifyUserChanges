@@ -17,7 +17,7 @@ export function configureWebServer(enabled: boolean, host: string, port: number)
 	return Native.configureWebServer(enabled, host, port);
 }
 
-export function publishWebServerHistory(history: HistoryEntry[], eventsPerPage: number) {
+export function publishWebServerHistory(history: HistoryEntry[], eventsPerPage: number, secondaryTimezoneOffset: number | null) {
 	if (!Native) return Promise.resolve();
-	return Native.setHistory(history, eventsPerPage);
+	return Native.setHistory(history, eventsPerPage, secondaryTimezoneOffset);
 }

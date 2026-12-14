@@ -8,14 +8,41 @@ import { definePluginSettings } from "@api/Settings";
 import { OptionType } from "@utils/types";
 import { showToast } from "@webpack/common";
 
-import { getHistory } from "./history";
+import { getHistory, getSecondaryTimezoneOffset } from "./history";
 import { configureWebServer, publishWebServerHistory } from "./webServer";
+
+const secondaryTimezoneOffsets = [
+	-720, -660, -600, -570, -540, -480, -420, -360, -300, -240, -210, -180, -120, -60,
+	0, 60, 120, 180, 210, 240, 270, 300, 330, 345, 360, 390, 420, 480, 525, 540, 570, 600, 630, 660, 720, 765, 780, 825, 840,
+];
+
+function formatTimezoneOption(offset: number) {
+	const sign = offset < 0 ? "-" : "+";
+	const absoluteOffset = Math.abs(offset);
+	const hours = Math.floor(absoluteOffset / 60);
+	const minutes = absoluteOffset % 60;
+	return `UTC${sign}${hours}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""}`;
+}
+
+const secondaryTimezoneOptions = [
+	{ label: "No secondary timezone", value: "none", default: true },
+	...secondaryTimezoneOffsets.map(offset => ({
+		label: formatTimezoneOption(offset),
+		value: offset,
+	})),
+];
 
 export function syncWebServer() {
 	const enabled = settings.store.webServerEnabled;
 	void configureWebServer(enabled, settings.store.webServerHost, settings.store.webServerPort)
 		.then(async () => {
-			if (enabled) await publishWebServerHistory(await getHistory(), settings.store.eventsPerPage);
+			if (enabled) {
+				await publishWebServerHistory(
+					await getHistory(),
+					settings.store.eventsPerPage,
+					getSecondaryTimezoneOffset(),
+				);
+			}
 		})
 		.catch(error => {
 			console.error("[NotifyUserChanges] Failed to update status history web server", error);
@@ -147,6 +174,14 @@ export const settings = definePluginSettings({
 		description: "Number of changes shown on each status logger page",
 		restartNeeded: false,
 		default: 100,
+		onChange: syncWebServer,
+	},
+	secondaryTimezone: {
+		type: OptionType.SELECT,
+		description: "Show a second event time using a fixed UTC offset",
+		displayName: "Secondary Timezone",
+		options: secondaryTimezoneOptions,
+		restartNeeded: false,
 		onChange: syncWebServer,
 	},
 	userIds: {

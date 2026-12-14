@@ -16,8 +16,8 @@ export const WEB_SERVER_PAGE = String.raw`<!doctype html>
 *{box-sizing:border-box}body{margin:0}header{position:sticky;top:0;z-index:2;background:#1e1f22ed;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:20px max(20px,calc((100vw - 1200px)/2))}
 main{max-width:1200px;margin:auto;padding:24px 20px 50px}.title{margin:0;font-size:clamp(24px,4vw,36px);line-height:1.15}.subtitle{margin:8px 0 0;color:var(--muted)}.controls{display:grid;grid-template-columns:minmax(180px,1fr) repeat(3,minmax(130px,170px));gap:10px;margin-top:18px}
 input,select,button{font:inherit;color:inherit;background:#111214;border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.resultbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0;color:var(--muted)}.pages{display:flex;align-items:center;gap:10px}.pages button{padding:5px 12px;cursor:pointer}.pages button:disabled{opacity:.45;cursor:default}
-.event{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;padding:17px;margin:0 0 12px;background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}.event:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--tone,#3b7ee2)}.avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#3f4147}.body{min-width:0;display:flex;flex-direction:column;gap:8px}.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.name{font-size:16px;font-weight:700}.tag{display:inline-flex;align-items:center;justify-content:center;padding:4px 10px;border:1px solid transparent;border-radius:999px;background:#3b3d44;color:#ddd;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.kind-status{background:rgb(88 101 242 / 16%);color:#7b89ff;border-color:rgb(88 101 242 / 28%)}.kind-game{background:rgb(250 166 26 / 16%);color:#f7ba54;border-color:rgb(250 166 26 / 28%)}.kind-voice-join{background:rgb(67 181 129 / 16%);color:#5dd699;border-color:rgb(67 181 129 / 28%)}.kind-voice-leave{background:rgb(240 71 71 / 16%);color:#f36d6d;border-color:rgb(240 71 71 / 28%)}.tag.watch{background:#493c70;color:#d9ccff;border-color:rgb(145 115 220 / 28%)}.copy-raw{margin-left:auto;padding:2px;background:transparent;border:0;color:var(--muted);cursor:pointer;line-height:0}.copy-raw:hover{color:#f2f3f5}.copy-raw svg{width:24px;height:24px}.time{color:#f2f3f5;font-weight:700;font-size:16px;cursor:help}.description{color:#dcddde;overflow-wrap:anywhere}.status-description{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;line-height:1.35}.status-value{font-weight:700;text-transform:capitalize}.status-online{color:#5dd699}.status-idle{color:#f7ba54}.status-dnd{color:#f36d6d}.status-offline{color:#949ba4}.status-unknown{color:#dcddde}.subtext{color:var(--muted);font-size:13px;overflow-wrap:anywhere}.voice-summary{display:flex;gap:6px;align-items:center;color:var(--muted);line-height:1.4}.context-bold{color:#fff;font-weight:700}.context{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted)}.context-label{color:#dcddde}.context-separator{color:var(--muted)}.platforms{display:flex;flex-wrap:wrap;gap:8px}.platform{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--platform-color,#747f8d);border-radius:999px;background:#1e1f22;font-size:12px;text-transform:capitalize}.platform-icon{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:0 0 auto;line-height:0}.platform-icon svg{display:block;width:20px;height:20px}.platform-status{color:var(--muted);text-transform:none}.activity{display:flex;justify-content:space-between;align-items:center;gap:12px}.activity-info{min-width:0;display:flex;flex-direction:column;gap:8px}.activity-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.activity-name{font-size:16px;font-weight:700;color:#fff}.activity-status{display:inline-flex;align-items:center;padding:4px 8px;border:1px solid transparent;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.activity-active{background:rgb(45 185 120 / 20%);color:#2db978;border-color:rgb(45 185 120 / 30%)}.activity-stopped{background:rgb(244 110 110 / 20%);color:#f46e6e;border-color:rgb(244 110 110 / 30%)}.activity-details{display:flex;flex-direction:column;gap:4px}.activity-detail{color:var(--muted);font-size:13px;line-height:1.3;overflow-wrap:anywhere}.activity img{width:80px;height:80px;flex:0 0 auto;object-fit:cover;border:1px solid var(--line);border-radius:14px;background:#111214}.empty,.error{padding:36px 16px;text-align:center;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:12px}.error{color:#ff8585}.hidden{display:none!important}
-@media(max-width:760px){header{position:static;padding:18px 16px}.controls{grid-template-columns:1fr 1fr}.controls input{grid-column:1/-1}main{padding:18px 14px 36px}.resultbar{align-items:flex-start;flex-direction:column}.time{width:100%}.event{grid-template-columns:42px minmax(0,1fr);gap:11px;padding:14px}.avatar{width:42px;height:42px}.activity img{width:56px;height:56px}}
+.event{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;padding:17px;margin:0 0 12px;background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}.event:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--tone,#3b7ee2)}.avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#3f4147}.body{min-width:0;display:flex;flex-direction:column;gap:8px}.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.name{font-size:16px;font-weight:700}.tag{display:inline-flex;align-items:center;justify-content:center;padding:4px 10px;border:1px solid transparent;border-radius:999px;background:#3b3d44;color:#ddd;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.kind-status{background:rgb(88 101 242 / 16%);color:#7b89ff;border-color:rgb(88 101 242 / 28%)}.kind-game{background:rgb(250 166 26 / 16%);color:#f7ba54;border-color:rgb(250 166 26 / 28%)}.kind-voice-join{background:rgb(67 181 129 / 16%);color:#5dd699;border-color:rgb(67 181 129 / 28%)}.kind-voice-leave{background:rgb(240 71 71 / 16%);color:#f36d6d;border-color:rgb(240 71 71 / 28%)}.tag.watch{background:#493c70;color:#d9ccff;border-color:rgb(145 115 220 / 28%)}.copy-raw{margin-left:auto;padding:2px;background:transparent;border:0;color:var(--muted);cursor:pointer;line-height:0}.copy-raw:hover{color:#f2f3f5}.copy-raw svg{width:24px;height:24px}.time{display:flex;flex-direction:column;align-items:flex-end;text-align:right;color:#f2f3f5;font-weight:700;font-size:16px;cursor:help}.time-secondary{color:var(--muted);font-size:12px;font-weight:600;line-height:1.2}.description{color:#dcddde;overflow-wrap:anywhere}.status-description{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;line-height:1.35}.status-value{font-weight:700;text-transform:capitalize}.status-online{color:#5dd699}.status-idle{color:#f7ba54}.status-dnd{color:#f36d6d}.status-offline{color:#949ba4}.status-unknown{color:#dcddde}.subtext{color:var(--muted);font-size:13px;overflow-wrap:anywhere}.voice-summary{display:flex;gap:6px;align-items:center;color:var(--muted);line-height:1.4}.context-bold{color:#fff;font-weight:700}.context{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted)}.context-label{color:#dcddde}.context-separator{color:var(--muted)}.platforms{display:flex;flex-wrap:wrap;gap:8px}.platform{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--platform-color,#747f8d);border-radius:999px;background:#1e1f22;font-size:12px;text-transform:capitalize}.platform-icon{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:0 0 auto;line-height:0}.platform-icon svg{display:block;width:20px;height:20px}.platform-status{color:var(--muted);text-transform:none}.activity{display:flex;justify-content:space-between;align-items:center;gap:12px}.activity-info{min-width:0;display:flex;flex-direction:column;gap:8px}.activity-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.activity-name{font-size:16px;font-weight:700;color:#fff}.activity-status{display:inline-flex;align-items:center;padding:4px 8px;border:1px solid transparent;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.activity-active{background:rgb(45 185 120 / 20%);color:#2db978;border-color:rgb(45 185 120 / 30%)}.activity-stopped{background:rgb(244 110 110 / 20%);color:#f46e6e;border-color:rgb(244 110 110 / 30%)}.activity-details{display:flex;flex-direction:column;gap:4px}.activity-detail{color:var(--muted);font-size:13px;line-height:1.3;overflow-wrap:anywhere}.activity img{width:80px;height:80px;flex:0 0 auto;object-fit:cover;border:1px solid var(--line);border-radius:14px;background:#111214}.empty,.error{padding:36px 16px;text-align:center;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:12px}.error{color:#ff8585}.hidden{display:none!important}
+@media(max-width:760px){header{position:static;padding:18px 16px}.controls{grid-template-columns:1fr 1fr}.controls input{grid-column:1/-1}main{padding:18px 14px 36px}.resultbar{align-items:flex-start;flex-direction:column}.time{width:100%;align-items:flex-start;text-align:left}.event{grid-template-columns:42px minmax(0,1fr);gap:11px;padding:14px}.avatar{width:42px;height:42px}.activity img{width:56px;height:56px}}
 @media(max-width:420px){.controls{grid-template-columns:1fr}.controls input{grid-column:auto}.activity{display:block}.activity img{margin-top:10px}.subtitle{font-size:13px}}
 .history-tooltip{position:fixed;z-index:10;visibility:hidden;opacity:0;pointer-events:none;width:max-content;max-width:min(360px,calc(100vw - 24px));padding:8px 10px;border:1px solid #0b0c0e;border-radius:5px;background:#111214;color:#f2f3f5;box-shadow:0 8px 24px rgb(0 0 0 / 35%);font-size:14px;font-weight:600;line-height:1.35;white-space:normal;overflow-wrap:anywhere;transition:opacity .12s ease,visibility .12s ease}.history-tooltip.visible{visibility:visible;opacity:1}.history-tooltip:after{content:"";position:absolute;left:var(--arrow-left,50%);transform:translateX(-50%);border:6px solid transparent}.history-tooltip[data-placement="top"]:after{top:100%;border-top-color:#111214}.history-tooltip[data-placement="bottom"]:after{bottom:100%;border-bottom-color:#111214}
 </style>
@@ -44,7 +44,7 @@ const timestampTooltip = node("div", "history-tooltip");
 timestampTooltip.id = "history-timestamp-tooltip";
 timestampTooltip.setAttribute("role", "tooltip");
 document.body.append(timestampTooltip);
-let history = [], page = 0;
+let history = [], page = 0, secondaryTimezoneOffset = null;
 const labels = { status:"Status", game:"Activity", "voice-join":"Voice join", "voice-leave":"Voice leave" };
 const tone = { status:"#3b7ee2", game:"#2bc97f", "voice-join":"#e9e513", "voice-leave":"#e9e513" };
 function node(tag, className, text) {
@@ -135,6 +135,31 @@ function formatHistoryTimestamp(value) {
   if (date.getFullYear() === now.getFullYear())
     return date.toLocaleDateString([], {day:"numeric",month:"short"}) + " at " + clock;
   return date.toLocaleDateString([], {day:"numeric",month:"short",year:"numeric"}) + " at " + clock;
+}
+function formatHistoryTimestampInOffset(value, offset) {
+  const date = safeDate(value);
+  if (!date) return "Unknown time";
+  const now = new Date();
+  const shiftedDate = new Date(date.getTime() + offset * 60000);
+  const shiftedNow = new Date(now.getTime() + offset * 60000);
+  const dateStart = Date.UTC(shiftedDate.getUTCFullYear(), shiftedDate.getUTCMonth(), shiftedDate.getUTCDate());
+  const nowStart = Date.UTC(shiftedNow.getUTCFullYear(), shiftedNow.getUTCMonth(), shiftedNow.getUTCDate());
+  const difference = Math.floor((nowStart - dateStart) / 86400000);
+  const clock = shiftedDate.toLocaleTimeString("en-US", {hour:"numeric",minute:"2-digit",hour12:true,timeZone:"UTC"});
+  if (difference === 0) return clock;
+  if (difference === 1) return "Yesterday at " + clock;
+  if (difference > 1 && difference < 7)
+    return shiftedDate.toLocaleDateString([], {weekday:"short",timeZone:"UTC"}) + " at " + clock;
+  if (shiftedDate.getUTCFullYear() === shiftedNow.getUTCFullYear())
+    return shiftedDate.toLocaleDateString([], {day:"numeric",month:"short",timeZone:"UTC"}) + " at " + clock;
+  return shiftedDate.toLocaleDateString([], {day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}) + " at " + clock;
+}
+function formatUtcOffset(offset) {
+  const sign = offset < 0 ? "-" : "+";
+  const absoluteOffset = Math.abs(offset);
+  const hours = Math.floor(absoluteOffset / 60);
+  const minutes = absoluteOffset % 60;
+  return "UTC" + sign + hours + (minutes ? ":" + String(minutes).padStart(2, "0") : "");
 }
 function formatHistoryTimestampTooltip(value) {
   const date = safeDate(value);
@@ -254,7 +279,15 @@ function card(entry) {
   copy.append(copyIcon);
   copy.addEventListener("click", () => void copyRaw(entry, copy));
   top.append(copy);
-  const timestamp = node("time", "time", formatHistoryTimestamp(entry.timestamp));
+  const timestamp = node("time", "time");
+  timestamp.append(node("span", "", formatHistoryTimestamp(entry.timestamp)));
+  if (secondaryTimezoneOffset !== null) {
+    timestamp.append(node(
+      "span",
+      "time-secondary",
+      formatHistoryTimestampInOffset(entry.timestamp, secondaryTimezoneOffset) + " (" + formatUtcOffset(secondaryTimezoneOffset) + ")"
+    ));
+  }
   const tooltipText = formatHistoryTimestampTooltip(entry.timestamp);
   timestamp.tabIndex = 0;
   timestamp.setAttribute("aria-label", tooltipText);
@@ -397,10 +430,15 @@ async function load() {
     if (!historyResponse.ok) throw new Error("History request failed (" + historyResponse.status + ")");
     if (!settingsResponse.ok) throw new Error("Settings request failed (" + settingsResponse.status + ")");
     const [data,serverSettings] = await Promise.all([historyResponse.json(),settingsResponse.json()]);
-    if (!Array.isArray(data) || !Number.isFinite(serverSettings.eventsPerPage))
+    if (
+      !Array.isArray(data)
+      || !Number.isFinite(serverSettings.eventsPerPage)
+      || (serverSettings.secondaryTimezoneOffset !== null && !Number.isFinite(serverSettings.secondaryTimezoneOffset))
+    )
       throw new Error("Invalid history response");
     history = data;
     perPage = Math.max(1, Math.min(500, Math.floor(serverSettings.eventsPerPage)));
+    secondaryTimezoneOffset = serverSettings.secondaryTimezoneOffset;
     render();
   } catch (error) {
     summary.textContent = "Could not load history.";

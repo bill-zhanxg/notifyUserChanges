@@ -15,6 +15,7 @@ import { WEB_SERVER_PAGE } from "./webServerPage";
 let server: Server | undefined;
 let history: HistoryEntry[] = [];
 let eventsPerPage = 100;
+let secondaryTimezoneOffset: number | null = null;
 let currentConfig: { host: string; port: number } | undefined;
 let operation = Promise.resolve();
 const applicationIconCache = new Map<string, Promise<string | null>>();
@@ -110,7 +111,13 @@ async function handleRequest(request: IncomingMessage, response: ServerResponse,
 	} else if (pathname === "/api/history") {
 		send(response, 200, "application/json; charset=utf-8", JSON.stringify(history), headOnly);
 	} else if (pathname === "/api/settings") {
-		send(response, 200, "application/json; charset=utf-8", JSON.stringify({ eventsPerPage }), headOnly);
+		send(
+			response,
+			200,
+			"application/json; charset=utf-8",
+			JSON.stringify({ eventsPerPage, secondaryTimezoneOffset }),
+			headOnly,
+		);
 	} else {
 		const iconRequest = pathname.match(/^\/api\/app-icons\/(\d{1,20})$/);
 		if (!iconRequest) {
@@ -187,7 +194,13 @@ export function configureWebServer(_event: IpcMainInvokeEvent, enabled: boolean,
 	return nextOperation;
 }
 
-export function setHistory(_event: IpcMainInvokeEvent, entries: HistoryEntry[], pageSize: number) {
+export function setHistory(
+	_event: IpcMainInvokeEvent,
+	entries: HistoryEntry[],
+	pageSize: number,
+	timezoneOffset: number | null,
+) {
 	history = entries;
 	eventsPerPage = Number.isFinite(pageSize) ? Math.max(1, Math.min(500, Math.floor(pageSize))) : 100;
+	secondaryTimezoneOffset = Number.isFinite(timezoneOffset) ? timezoneOffset : null;
 }

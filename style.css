@@ -295,8 +295,19 @@
 }
 
 .notify-history-time {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
     font-weight: bold;
     font-size: 16px;
+}
+
+.notify-history-time-secondary {
+    display: block;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
 }
 
 .notify-history-status-container {
@@ -607,6 +618,7 @@
     }
 
     .notify-history-time {
+        align-items: flex-start;
         margin-left: 0;
     }
 

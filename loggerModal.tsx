@@ -26,7 +26,10 @@ import {
 import {
 	clearHistory,
 	formatHistoryTimestamp,
+	formatHistoryTimestampInOffset,
 	formatHistoryTimestampTooltip,
+	formatUtcOffset,
+	getSecondaryTimezoneOffset,
 	getKindLabel,
 	getKindTone,
 	HistoryEntry,
@@ -333,6 +336,8 @@ function KindBadge({ kind }: { kind: NotificationKind }) {
 }
 
 function HistoryCard({ entry }: { entry: HistoryEntry }) {
+	const secondaryTimezoneOffset = getSecondaryTimezoneOffset();
+
 	return (
 		<Card className={classes("notify-history-card", `notify-history-card-${entry.kind}`)} defaultPadding={false}>
 			<div className="notify-history-card-inner">
@@ -370,7 +375,13 @@ function HistoryCard({ entry }: { entry: HistoryEntry }) {
 							<Tooltip text={formatHistoryTimestampTooltip(entry.timestamp)}>
 								{tooltipProps => (
 									<span {...tooltipProps} className="notify-history-time">
-										{formatHistoryTimestamp(entry.timestamp)}
+										<span>{formatHistoryTimestamp(entry.timestamp)}</span>
+										{secondaryTimezoneOffset !== null ?
+											<span className="notify-history-time-secondary">
+												{formatHistoryTimestampInOffset(entry.timestamp, secondaryTimezoneOffset)} (
+												{formatUtcOffset(secondaryTimezoneOffset)})
+											</span>
+										:	null}
 									</span>
 								)}
 							</Tooltip>
