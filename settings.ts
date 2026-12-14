@@ -168,6 +168,7 @@ export const settings = definePluginSettings({
 		description: "Maximum number of changes kept in the status logger",
 		restartNeeded: false,
 		default: 500,
+		min: 1,
 	},
 	eventsPerPage: {
 		type: OptionType.NUMBER,

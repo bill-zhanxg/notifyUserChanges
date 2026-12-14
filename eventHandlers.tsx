@@ -196,15 +196,40 @@ export const UserContext: NavContextMenuPatchCallback = (children, { user }: Use
 
 const lastStatuses = new Map<string, string>();
 const lastPlatformSnapshots = new Map<string, string>();
-const lastGames = new Map<string, string | null>();
+const lastActivityKeys = new Map<string, string | null>();
 const lastActivities = new Map<string, PresenceUpdate["activities"][number] | null>();
 const lastVoiceChannels = new Map<string, string | null>();
+
+export function resetEventCaches() {
+	lastStatuses.clear();
+	lastPlatformSnapshots.clear();
+	lastActivityKeys.clear();
+	lastActivities.clear();
+	lastVoiceChannels.clear();
+}
 
 function getActivityLabel(activities: PresenceUpdate["activities"]) {
 	const activity = activities.find(activity => activity.type !== 4);
 	if (!activity) return null;
 
+	if (activity.type === 2) {
+		const track = activity.details ?? activity.state;
+		return track ? `Listening to ${track}` : activity.name ?? null;
+	}
+
 	return activity.state ?? activity.details ?? activity.name ?? null;
+}
+
+function getActivityKey(activity: PresenceUpdate["activities"][number] | null) {
+	if (!activity) return null;
+
+	return JSON.stringify([
+		activity.type,
+		activity.name,
+		activity.details ?? null,
+		activity.state ?? null,
+		activity.application_id ?? null,
+	]);
 }
 
 function getActivitySettings(type: number | null) {
@@ -238,15 +263,19 @@ export const flux = {
 		const watchlistUserIds = getWatchlistUserIdList();
 		if (!userIds.length && !watchlistUserIds.length) return;
 
-		for (const { userId, channelId, oldChannelId } of voiceStates) {
-			const currentChannelId = channelId ?? null;
-			const hadPreviousChannel = lastVoiceChannels.has(userId);
-			const previousChannelId = lastVoiceChannels.get(userId);
+		for (const { userId, channelId, oldChannelId, sessionId } of voiceStates) {
+			const voiceStateKey = `${userId}:${sessionId}`;
+			const hasChannelUpdate = channelId !== undefined;
 			const eventOldChannelId = oldChannelId ?? null;
+			if (!hasChannelUpdate && !eventOldChannelId) continue;
+
+			const currentChannelId = channelId ?? null;
+			const hadPreviousChannel = lastVoiceChannels.has(voiceStateKey);
+			const previousChannelId = lastVoiceChannels.get(voiceStateKey);
 
 			if (hadPreviousChannel && previousChannelId === currentChannelId) continue;
 			if (currentChannelId === null && !eventOldChannelId && !hadPreviousChannel) continue;
-			lastVoiceChannels.set(userId, currentChannelId);
+			lastVoiceChannels.set(voiceStateKey, currentChannelId);
 
 			const isWatchOnly = watchlistUserIds.includes(userId);
 			const isFollowed = userIds.includes(userId) || isWatchOnly;
@@ -274,14 +303,13 @@ export const flux = {
 			const isFollowed = userIds.includes(userId) || isWatchOnly;
 			if (!isFollowed) continue;
 
-			if (!clientStatus) {
-				continue;
-			}
-			const platformSnapshot = getPlatformSnapshot(clientStatus);
-			const platformSnapshotKey = JSON.stringify(platformSnapshot);
+			const platformSnapshot = clientStatus ? getPlatformSnapshot(clientStatus) : [];
+			const platformSnapshotKey = clientStatus ? JSON.stringify(platformSnapshot) : null;
 			const statusChanged = lastStatuses.has(userId) && lastStatuses.get(userId) !== status;
 			const platformChanged =
-				lastPlatformSnapshots.has(userId) && lastPlatformSnapshots.get(userId) !== platformSnapshotKey;
+				platformSnapshotKey !== null &&
+				lastPlatformSnapshots.has(userId) &&
+				lastPlatformSnapshots.get(userId) !== platformSnapshotKey;
 
 			if ((settings.store.notifyStatus || isWatchOnly) && (statusChanged || platformChanged)) {
 				const user = UserStore.getUser(userId);
@@ -318,17 +346,20 @@ export const flux = {
 					});
 			}
 			lastStatuses.set(userId, status);
-			lastPlatformSnapshots.set(userId, platformSnapshotKey);
+			if (platformSnapshotKey !== null) lastPlatformSnapshots.set(userId, platformSnapshotKey);
 
 			const activity = getActivityLabel(activities);
-			const previousActivityLabel = lastGames.get(userId) ?? null;
 			const currentActivity = activities.find(activity => activity.type !== 4) ?? null;
 			const previousActivity = lastActivities.get(userId) ?? null;
+			const previousActivityLabel = getActivityLabel(previousActivity ? [previousActivity] : []);
+			const currentActivityKey = getActivityKey(currentActivity);
 			const currentActivitySettings = getActivitySettings(currentActivity?.type ?? null);
 			const previousActivitySettings = getActivitySettings(previousActivity?.type ?? null);
 			const shouldLogActivity = currentActivitySettings.log || previousActivitySettings.log;
-			const shouldNotifyActivity = currentActivitySettings.notify || previousActivitySettings.notify;
-			if ((shouldLogActivity || isWatchOnly) && lastGames.has(userId) && previousActivityLabel !== activity) {
+			const shouldNotifyActivity = currentActivity ?
+				currentActivitySettings.notify
+			:	previousActivitySettings.notify;
+			if ((shouldLogActivity || isWatchOnly) && lastActivityKeys.has(userId) && lastActivityKeys.get(userId) !== currentActivityKey) {
 				const user = UserStore.getUser(userId);
 				const name = user.globalName || user.username || username || user.id;
 
@@ -360,7 +391,7 @@ export const flux = {
 					});
 				}
 			}
-			lastGames.set(userId, activity);
+			lastActivityKeys.set(userId, currentActivityKey);
 			lastActivities.set(userId, currentActivity);
 		}
 	},

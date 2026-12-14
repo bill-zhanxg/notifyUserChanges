@@ -278,7 +278,8 @@ export async function getHistory() {
 }
 
 async function persistHistoryEntry(entry: HistoryEntryInput) {
-	const limit = Math.max(1, settings.store.historyLimit);
+	const configuredLimit = settings.store.historyLimit;
+	const limit = Number.isFinite(configuredLimit) ? Math.max(1, Math.floor(configuredLimit)) : 500;
 
 	await DataStore.update(HISTORY_KEY, (old: HistoryEntry[] | undefined) => {
 		const history = old ?? [];
@@ -395,6 +396,11 @@ export function resolveVoiceContext(channelId: string | null): VoiceContext | un
 }
 
 export function getActivitySummary(activity: ActivitySnapshot) {
+	if (activity.type === 2) {
+		const track = activity.details ?? activity.state;
+		if (track) return `Listening to ${track}`;
+	}
+
 	const summary = activity.state ?? activity.details;
 	if (summary) return summary;
 

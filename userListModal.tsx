@@ -133,21 +133,24 @@ function UserListSettings({ history }: { history: HistoryEntry[] }) {
 		let active = true;
 		setSearching(true);
 		setSearchError(undefined);
-		void searchDiscordUsers(search)
-			.then(users => {
-				if (!active) return;
-				setSearchResults(users.filter(user => !managedIds.has(user.id)).slice(0, 20));
-				setSearching(false);
-			})
-			.catch(() => {
-				if (!active) return;
-				setSearchResults([]);
-				setSearching(false);
-				setSearchError("Discord search failed. Try a different query or paste a user ID.");
-			});
+		const timeout = setTimeout(() => {
+			void searchDiscordUsers(search)
+				.then(users => {
+					if (!active) return;
+					setSearchResults(users.filter(user => !managedIds.has(user.id)).slice(0, 20));
+					setSearching(false);
+				})
+				.catch(() => {
+					if (!active) return;
+					setSearchResults([]);
+					setSearching(false);
+					setSearchError("Discord search failed. Try a different query or paste a user ID.");
+				});
+		}, 250);
 
 		return () => {
 			active = false;
+			clearTimeout(timeout);
 		};
 	}, [query, settings.store.userIds, settings.store.watchlistUserIds]);
 
