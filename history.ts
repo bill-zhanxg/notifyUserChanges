@@ -11,6 +11,7 @@ import { useEffect, useReducer, useState } from "@webpack/common";
 
 import { settings } from "./settings";
 import { PresenceUpdate } from "./types";
+import { publishWebServerHistory } from "./webServer";
 
 const ChannelStore = findStoreLazy("ChannelStore") as {
 	getChannel(channelId: string):
@@ -252,11 +253,17 @@ async function persistHistoryEntry(entry: HistoryEntryInput) {
 		return history;
 	});
 
+	if (settings.store.webServerEnabled) {
+		await publishWebServerHistory(await getHistory(), settings.store.eventsPerPage);
+	}
 	historySignals.forEach(signal => signal());
 }
 
 export async function clearHistory() {
 	await DataStore.set(HISTORY_KEY, []);
+	if (settings.store.webServerEnabled) {
+		await publishWebServerHistory([], settings.store.eventsPerPage);
+	}
 	historySignals.forEach(signal => signal());
 }
 

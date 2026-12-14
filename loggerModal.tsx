@@ -128,6 +128,15 @@ export function StatusLoggerSettingsButton() {
 			<Paragraph>
 				Open the status logger to browse, search, filter, and clear the locally stored notification database.
 			</Paragraph>
+			<Paragraph>
+				{settings.store.webServerEnabled ?
+					<>
+						Web history server configured for {settings.store.webServerHost}:{settings.store.webServerPort}. Open{" "}
+						<a href={`http://127.0.0.1:${settings.store.webServerPort}/`}>the local dashboard</a>. Anyone who can reach
+						the listening address can view this history.
+					</>
+				:	"The optional web history server is disabled."}
+			</Paragraph>
 			<div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
 				<Button onClick={openStatusLoggerModal}>Open status logger</Button>
 				<Button onClick={openUserListModal}>Manage notify users</Button>

@@ -6,8 +6,58 @@
 
 import { definePluginSettings } from "@api/Settings";
 import { OptionType } from "@utils/types";
+import { showToast } from "@webpack/common";
+
+import { getHistory } from "./history";
+import { configureWebServer, publishWebServerHistory } from "./webServer";
+
+export function syncWebServer() {
+	const enabled = settings.store.webServerEnabled;
+	void configureWebServer(enabled, settings.store.webServerHost, settings.store.webServerPort)
+		.then(async () => {
+			if (enabled) await publishWebServerHistory(await getHistory(), settings.store.eventsPerPage);
+		})
+		.catch(error => {
+			console.error("[NotifyUserChanges] Failed to update status history web server", error);
+			showToast({
+				text: `Failed to update status history web server: ${error instanceof Error ? error.message : String(error)}`,
+				variant: "critical",
+			});
+		});
+}
 
 export const settings = definePluginSettings({
+	webServerEnabled: {
+		type: OptionType.BOOLEAN,
+		description: "Serve the status history as a read-only website. Anyone who can reach the listening address can view it.",
+		displayName: "Enable status history web server",
+		restartNeeded: false,
+		target: "DESKTOP",
+		default: false,
+		onChange: syncWebServer,
+	},
+	webServerHost: {
+		type: OptionType.STRING,
+		description: "Address to listen on. 0.0.0.0 listens on all network interfaces.",
+		displayName: "Web server listening address",
+		restartNeeded: false,
+		target: "DESKTOP",
+		default: "0.0.0.0",
+		onChange: syncWebServer,
+		isValid: (value: string) =>
+			value.trim().length > 0 && !/[\s/]/.test(value) || "Enter a valid listening address.",
+	},
+	webServerPort: {
+		type: OptionType.NUMBER,
+		description: "TCP port used by the status history web server.",
+		displayName: "Web server port",
+		restartNeeded: false,
+		target: "DESKTOP",
+		default: 18080,
+		min: 1,
+		max: 65535,
+		onChange: syncWebServer,
+	},
 	notifyStatus: {
 		type: OptionType.BOOLEAN,
 		description: "Show notifications when followed users change status or connected platforms",
@@ -97,6 +147,7 @@ export const settings = definePluginSettings({
 		description: "Number of changes shown on each status logger page",
 		restartNeeded: false,
 		default: 100,
+		onChange: syncWebServer,
 	},
 	userIds: {
 		type: OptionType.STRING,

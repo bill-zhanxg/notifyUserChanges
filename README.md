@@ -4,6 +4,8 @@ Adds a notify option in the user context menu to get notified when a user change
 
 This is a reimplimentation of [BetterDiscord's FriendNotifications](https://github.com/mwittrien/BetterDiscordAddons/tree/c561c50fadf8ce7e7862e6a090e48196f6069b9b/Plugins/FriendNotifications) plugin and a fork of [NotifyUserStatus](https://github.com/D3SOX/Vencord/tree/plugin/notifyUserChanges) with updated compatibility for latest Vencord versions and userplugins folder support.
 
+The settings include an optional read-only status history web server. It is disabled by default; when enabled, it listens on `0.0.0.0:18080` unless changed. Open `http://127.0.0.1:18080` on the same machine, or use the machine's LAN address from another device. Anyone who can reach the listening address can view the logged history, so only enable it on a trusted network.
+
 ![Context Menu](./context-menu.png)
 ![Screenshot](./screenshot.png)
 

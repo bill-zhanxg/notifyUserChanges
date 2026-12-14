@@ -7,9 +7,10 @@
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import definePlugin from "@utils/types";
 
-import { flux,UserContext } from "./eventHandlers";
+import { flux, UserContext } from "./eventHandlers";
 import { openStatusLoggerModal, StatusLoggerSettingsButton } from "./loggerModal";
-import { settings } from "./settings";
+import { settings, syncWebServer } from "./settings";
+import { configureWebServer } from "./webServer";
 
 export default definePlugin({
     name: "NotifyUserChanges",
@@ -20,6 +21,13 @@ export default definePlugin({
     }],
 
     settings,
+
+    start: syncWebServer,
+
+    stop() {
+        void configureWebServer(false, settings.store.webServerHost, settings.store.webServerPort)
+            .catch(error => console.error("[NotifyUserChanges] Failed to stop status history web server", error));
+    },
 
     contextMenus: {
         "user-context": UserContext as NavContextMenuPatchCallback,
