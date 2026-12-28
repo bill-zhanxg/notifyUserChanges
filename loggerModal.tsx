@@ -37,6 +37,7 @@ import {
 	HistoryEntryStatus,
 	HistoryEntryVoice,
 	NotificationKind,
+	VoiceMemberSnapshot,
 	useHistory,
 } from "./history";
 import { HistoryPlatformIndicators } from "./historyPlatformIndicators";
@@ -491,9 +492,94 @@ function VoiceChangeDisplay({ entry }: { entry: HistoryEntryVoice }) {
 					</Tooltip>
 				:	null}
 			</div>
+			<VoiceMembersStack members={entry.voiceMembers} timestamp={entry.timestamp} />
 		</>
 	);
 }
+
+function formatVoiceDuration(member: VoiceMemberSnapshot, timestamp: number) {
+	if (typeof member.connectedAt !== "number" || !Number.isFinite(member.connectedAt)) return "Duration unavailable";
+
+	let seconds = Math.floor(Math.max(0, timestamp - member.connectedAt) / 1000);
+	const days = Math.floor(seconds / 86400);
+	seconds %= 86400;
+	const hours = Math.floor(seconds / 3600);
+	seconds %= 3600;
+	const minutes = Math.floor(seconds / 60);
+	seconds %= 60;
+
+	if (days) return `${days}d ${hours}h`;
+	if (hours) return `${hours}h ${minutes}m`;
+	if (minutes) return `${minutes}m ${seconds}s`;
+	return `${seconds}s`;
+}
+
+function VoiceMembersStack({ members, timestamp }: { members?: VoiceMemberSnapshot[]; timestamp: number }) {
+	if (!members) return null;
+	if (!members.length) return <span className="notify-history-voice-empty">No members in channel</span>;
+
+	return (
+		<Tooltip text={<VoiceMembersTooltip members={members} timestamp={timestamp} />}>
+			{tooltipProps => (
+				<div
+					{...tooltipProps}
+					className="notify-history-voice-stack"
+					role="button"
+					tabIndex={0}
+					aria-label={`${members.length} members in voice channel`}
+				>
+					<div className="notify-history-voice-avatars">
+						{members.slice(0, 5).map(member => (
+							member.avatarUrl ?
+								<img className="notify-history-voice-avatar" key={member.userId} src={member.avatarUrl} alt="" />
+							:	<span className="notify-history-voice-avatar notify-history-voice-avatar-empty" key={member.userId}>
+									{member.displayName.slice(0, 1)}
+								</span>
+						))}
+						{members.length > 5 ?
+							<span className="notify-history-voice-avatar notify-history-voice-count">+{members.length - 5}</span>
+						:	null}
+					</div>
+					<span>{members.length} in voice</span>
+				</div>
+			)}
+		</Tooltip>
+	);
+}
+
+function VoiceMembersTooltip({ members, timestamp }: { members: VoiceMemberSnapshot[]; timestamp: number }) {
+	return (
+		<div className="notify-history-voice-tooltip">
+			<strong>{members.length} in voice</strong>
+			{members.map(member => {
+				const flags = [
+					member.mute ? "Server muted" : null,
+					member.selfMute ? "Self-muted" : null,
+					member.deaf ? "Server deafened" : null,
+					member.selfDeaf ? "Self-deafened" : null,
+					member.selfVideo ? "Camera on" : null,
+					member.selfStream ? "Streaming" : null,
+					member.stream ? "Sharing stream" : null,
+					member.suppress ? "Suppressed" : null,
+					member.requestToSpeakTimestamp ? "Requesting to speak" : null,
+				].filter(Boolean);
+
+				return (
+					<div className="notify-history-voice-member" key={member.userId}>
+						{member.avatarUrl ?
+							<img src={member.avatarUrl} alt="" />
+						:	<span className="notify-history-voice-member-avatar">{member.displayName.slice(0, 1)}</span>}
+						<div className="notify-history-voice-member-copy">
+							<strong>{member.displayName}</strong>
+							<span>{formatVoiceDuration(member, timestamp)}{flags.length ? ` · ${flags.join(", ")}` : ""}</span>
+						</div>
+					</div>
+				);
+			})}
+		</div>
+	);
+}
+
 function ActivityChangeDisplay({ entry }: { entry: HistoryEntryGame }) {
 	const smallImage = resolveActivityImage(entry.activity, entry.activity.assets?.small_image);
 	const activityVerb =

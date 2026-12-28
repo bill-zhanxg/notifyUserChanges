@@ -461,6 +461,91 @@
     color: var(--text-muted);
 }
 
+.notify-history-voice-stack {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.notify-history-voice-avatars {
+    display: inline-flex;
+    align-items: center;
+    padding-left: 6px;
+}
+
+.notify-history-voice-avatar {
+    width: 28px;
+    height: 28px;
+    margin-left: -6px;
+    border: 2px solid var(--background-secondary);
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.notify-history-voice-avatar-empty,
+.notify-history-voice-count,
+.notify-history-voice-member-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--background-modifier-accent);
+    color: var(--text-normal);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.notify-history-voice-count {
+    background: var(--background-tertiary);
+}
+
+.notify-history-voice-tooltip {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 320px;
+    overflow-y: auto;
+    min-width: 220px;
+}
+
+.notify-history-voice-member {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.notify-history-voice-member img,
+.notify-history-voice-member-avatar {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.notify-history-voice-member-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.notify-history-voice-member-copy strong,
+.notify-history-voice-member-copy span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.notify-history-voice-member-copy span,
+.notify-history-voice-empty {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
 .notify-history-compact-meta {
     color: var(--text-accent);
     font-size: 12px;

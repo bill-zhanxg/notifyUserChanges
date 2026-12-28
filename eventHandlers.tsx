@@ -12,7 +12,7 @@ import { Menu, React, SelectedChannelStore, UserStore } from "@webpack/common";
 import { NotificationsOffIcon } from "./components/NotificationsOffIcon";
 import { NotificationsOnIcon } from "./components/NotificationsOnIcon";
 import { WatchlistAddIcon, WatchlistRemoveIcon } from "./components/WatchlistIcons";
-import { getStatusColor, PlatformSnapshot, recordGameEntry, recordStatusEntry, recordVoiceEntry, resolveVoiceContext } from "./history";
+import { captureVoiceMembers, getStatusColor, PlatformSnapshot, recordGameEntry, recordStatusEntry, recordVoiceEntry, resolveVoiceContext } from "./history";
 import { PlatformIndicators } from "./platformIndicators";
 import { settings } from "./settings";
 import { PresenceUpdate, VoiceState } from "./types";
@@ -94,6 +94,7 @@ function triggerVoiceNotification(
 	if (userChannelId) {
 		if (userChannelId !== myChanId) {
 			const voice = resolveVoiceContext(userChannelId);
+			const voiceMembers = captureVoiceMembers(userChannelId, userId, true);
 			const body =
 				voice?.channelName ?
 					voice.guildName ?
@@ -110,6 +111,7 @@ function triggerVoiceNotification(
 				current: voice?.channelName ?? userChannelId,
 				previous: null,
 				voice,
+				voiceMembers,
 				watchOnly,
 			});
 
@@ -124,7 +126,9 @@ function triggerVoiceNotification(
 				});
 		}
 	} else {
-		const voice = resolveVoiceContext(leftChannelId ?? myChanId ?? null);
+		const channelId = leftChannelId ?? myChanId ?? null;
+		const voice = resolveVoiceContext(channelId);
+		const voiceMembers = captureVoiceMembers(channelId, userId, false);
 		const body =
 			voice?.channelName ?
 				voice.guildName ?
@@ -141,6 +145,7 @@ function triggerVoiceNotification(
 			current: null,
 			previous: voice?.channelName ?? leftChannelId ?? myChanId,
 			voice,
+			voiceMembers,
 			watchOnly,
 		});
 

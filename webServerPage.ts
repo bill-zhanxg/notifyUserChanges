@@ -20,6 +20,7 @@ input,select,button{font:inherit;color:inherit;background:#111214;border:1px sol
 @media(max-width:760px){header{position:static;padding:18px 16px}.controls{grid-template-columns:1fr 1fr}.controls input{grid-column:1/-1}main{padding:18px 14px 36px}.resultbar{align-items:flex-start;flex-direction:column}.time{width:100%;align-items:flex-start;text-align:left}.event{grid-template-columns:42px minmax(0,1fr);gap:11px;padding:14px}.avatar{width:42px;height:42px}.activity img{width:56px;height:56px}}
 @media(max-width:420px){.controls{grid-template-columns:1fr}.controls input{grid-column:auto}.activity{display:block}.activity img{margin-top:10px}.subtitle{font-size:13px}}
 .history-tooltip{position:fixed;z-index:10;visibility:hidden;opacity:0;pointer-events:none;width:max-content;max-width:min(360px,calc(100vw - 24px));padding:8px 10px;border:1px solid #0b0c0e;border-radius:5px;background:#111214;color:#f2f3f5;box-shadow:0 8px 24px rgb(0 0 0 / 35%);font-size:14px;font-weight:600;line-height:1.35;white-space:normal;overflow-wrap:anywhere;transition:opacity .12s ease,visibility .12s ease}.history-tooltip.visible{visibility:visible;opacity:1}.history-tooltip:after{content:"";position:absolute;left:var(--arrow-left,50%);transform:translateX(-50%);border:6px solid transparent}.history-tooltip[data-placement="top"]:after{top:100%;border-top-color:#111214}.history-tooltip[data-placement="bottom"]:after{bottom:100%;border-bottom-color:#111214}
+.event{overflow:visible}.event:before{border-radius:13px 0 0 13px}.voice-members{position:relative;display:flex;align-items:center;gap:8px;width:max-content;color:var(--muted);font-size:12px;cursor:pointer}.voice-members:hover,.voice-members:focus-within{z-index:4}.voice-avatar-stack{display:inline-flex;align-items:center;padding-left:6px}.voice-avatar{width:28px;height:28px;margin-left:-6px;border:2px solid var(--panel);border-radius:50%;object-fit:cover;background:#3f4147}.voice-avatar-empty,.voice-count,.voice-member-avatar{display:inline-flex;align-items:center;justify-content:center;color:#f2f3f5;font-size:11px;font-weight:700}.voice-avatar-empty,.voice-count,.voice-member-avatar{background:#3f4147}.voice-count{background:#1e1f22}.voice-member-popover{position:absolute;top:calc(100% + 8px);left:0;z-index:5;display:none;flex-direction:column;gap:8px;min-width:230px;max-width:min(360px,calc(100vw - 36px));max-height:320px;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:8px;background:#111214;color:#f2f3f5;box-shadow:0 8px 24px rgb(0 0 0 / 35%)}.voice-members:hover .voice-member-popover,.voice-members:focus-within .voice-member-popover{display:flex}.voice-member{display:flex;align-items:center;gap:8px;min-width:0}.voice-member img,.voice-member-avatar{width:28px;height:28px;flex:0 0 auto;border-radius:50%;object-fit:cover}.voice-member-copy{display:flex;flex-direction:column;min-width:0}.voice-member-copy strong,.voice-member-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.voice-member-copy span{color:var(--muted);font-size:12px}
 </style>
 </head>
 <body>
@@ -246,6 +247,63 @@ function appendText(parent, tag, className, text) {
   if (text) parent.append(item);
   return item;
 }
+function formatVoiceDuration(member, timestamp) {
+  if (typeof member.connectedAt !== "number" || !Number.isFinite(member.connectedAt))
+    return "Duration unavailable";
+  let seconds = Math.floor(Math.max(0, timestamp - member.connectedAt) / 1000);
+  const days = Math.floor(seconds / 86400);
+  seconds %= 86400;
+  const hours = Math.floor(seconds / 3600);
+  seconds %= 3600;
+  const minutes = Math.floor(seconds / 60);
+  seconds %= 60;
+  if (days) return days + "d " + hours + "h";
+  if (hours) return hours + "h " + minutes + "m";
+  if (minutes) return minutes + "m " + seconds + "s";
+  return seconds + "s";
+}
+function voiceMembers(members, timestamp) {
+  if (!Array.isArray(members)) return null;
+  if (!members.length) return node("span", "voice-summary", "No members in channel");
+  const stack = node("div", "voice-avatar-stack");
+  for (const member of members.slice(0, 5)) {
+    const avatar = safeImage(member.avatarUrl, "", "voice-avatar");
+    stack.append(avatar || node("span", "voice-avatar voice-avatar-empty", (member.displayName || "?").slice(0, 1)));
+  }
+  if (members.length > 5)
+    stack.append(node("span", "voice-avatar voice-count", "+" + (members.length - 5)));
+  const trigger = node("div", "voice-members");
+  trigger.tabIndex = 0;
+  trigger.setAttribute("role", "button");
+  trigger.setAttribute("aria-label", members.length + " members in voice channel");
+  trigger.append(stack, node("span", "", members.length + " in voice"));
+  const popover = node("div", "voice-member-popover");
+  popover.setAttribute("role", "tooltip");
+  popover.append(node("strong", "", members.length + " in voice"));
+  for (const member of members) {
+    const row = node("div", "voice-member");
+    const avatar = safeImage(member.avatarUrl, "", "");
+    row.append(avatar || node("span", "voice-member-avatar", (member.displayName || "?").slice(0, 1)));
+    const copy = node("div", "voice-member-copy");
+    copy.append(node("strong", "", member.displayName || member.username || member.userId || "Unknown user"));
+    const flags = [
+      member.mute && "Server muted",
+      member.selfMute && "Self-muted",
+      member.deaf && "Server deafened",
+      member.selfDeaf && "Self-deafened",
+      member.selfVideo && "Camera on",
+      member.selfStream && "Streaming",
+      member.stream && "Sharing stream",
+      member.suppress && "Suppressed",
+      member.requestToSpeakTimestamp && "Requesting to speak"
+    ].filter(Boolean);
+    copy.append(node("span", "", formatVoiceDuration(member, timestamp) + (flags.length ? " · " + flags.join(", ") : "")));
+    row.append(copy);
+    popover.append(row);
+  }
+  trigger.append(popover);
+  return trigger;
+}
 function card(entry) {
   const article = node("article", "event");
   article.style.setProperty("--tone", tone[entry.kind] || "#5865f2");
@@ -347,6 +405,8 @@ function card(entry) {
     context.append(node("span", "context-separator", "•"));
     context.append(node("span", "context-label", voice.channelName || entry.current || "Unknown channel"));
     body.append(context);
+    const roster = voiceMembers(entry.voiceMembers, entry.timestamp);
+    if (roster) body.append(roster);
   } else if (entry.kind === "game") {
     const activity = entry.activity || {};
     const verb = ({0:"Playing",1:"Streaming",2:"Listening",3:"Watching",5:"Competing"})[activity.type] || "Active";

@@ -7,7 +7,7 @@
 import * as DataStore from "@api/DataStore";
 import { DiscordPlatform, OnlineStatus } from "@vencord/discord-types";
 import { findStoreLazy } from "@webpack";
-import { useEffect, useReducer, useState } from "@webpack/common";
+import { UserStore, VoiceStateStore, useEffect, useReducer, useState } from "@webpack/common";
 
 import { settings } from "./settings";
 import { PresenceUpdate } from "./types";
@@ -49,6 +49,23 @@ export type VoiceContext = {
 	guildId?: string;
 	guildName?: string;
 	channelType?: number;
+};
+
+export type VoiceMemberSnapshot = {
+	userId: string;
+	username: string;
+	displayName: string;
+	avatarUrl?: string;
+	connectedAt: number | null;
+	mute: boolean;
+	deaf: boolean;
+	selfMute: boolean;
+	selfDeaf: boolean;
+	selfVideo: boolean;
+	selfStream: boolean;
+	stream: boolean;
+	suppress: boolean;
+	requestToSpeakTimestamp: string | null;
 };
 
 export type ActivitySnapshot = PresenceUpdate["activities"][number] & {
@@ -112,6 +129,7 @@ export interface HistoryEntryVoice extends HistoryEntryBase {
 	previous?: string | null;
 	current?: string | null;
 	voice?: VoiceContext;
+	voiceMembers?: VoiceMemberSnapshot[];
 }
 
 export interface HistoryEntryGame extends HistoryEntryBase {
@@ -393,6 +411,60 @@ export function resolveVoiceContext(channelId: string | null): VoiceContext | un
 		guildName: guild?.name,
 		channelType: channel?.type,
 	};
+}
+
+export function captureVoiceMembers(channelId: string | null, changedUserId: string, joining: boolean) {
+	if (!channelId) return undefined;
+
+	const channel = ChannelStore.getChannel(channelId);
+	if (!channel || !channel.guild_id || (channel.type !== 2 && channel.type !== 13)) return undefined;
+
+	const states = Object.values(VoiceStateStore.getVoiceStatesForChannel(channelId));
+	const members = states
+		.filter(state => joining || state.userId !== changedUserId)
+		.map(state => {
+			const user = UserStore.getUser(state.userId);
+			return {
+				userId: state.userId,
+				username: user?.username ?? state.userId,
+				displayName: user?.globalName ?? user?.username ?? state.userId,
+				avatarUrl: user?.getAvatarURL(void 0, 64, true),
+				connectedAt: typeof state.connectedAt === "number" && Number.isFinite(state.connectedAt) ?
+					state.connectedAt * 1000
+				:	state.userId === changedUserId && joining ? Date.now() : null,
+				mute: state.mute,
+				deaf: state.deaf,
+				selfMute: state.selfMute,
+				selfDeaf: state.selfDeaf,
+				selfVideo: state.selfVideo,
+				selfStream: state.selfStream ?? false,
+				stream: state.stream,
+				suppress: state.suppress,
+				requestToSpeakTimestamp: state.requestToSpeakTimestamp ?? null,
+			};
+		});
+
+	if (joining && !members.some(member => member.userId === changedUserId)) {
+		const user = UserStore.getUser(changedUserId);
+		members.push({
+			userId: changedUserId,
+			username: user?.username ?? changedUserId,
+			displayName: user?.globalName ?? user?.username ?? changedUserId,
+			avatarUrl: user?.getAvatarURL(void 0, 64, true),
+			connectedAt: Date.now(),
+			mute: false,
+			deaf: false,
+			selfMute: false,
+			selfDeaf: false,
+			selfVideo: false,
+			selfStream: false,
+			stream: false,
+			suppress: false,
+			requestToSpeakTimestamp: null,
+		});
+	}
+
+	return members;
 }
 
 export function getActivitySummary(activity: ActivitySnapshot) {

@@ -6,6 +6,8 @@ This is a reimplimentation of [BetterDiscord's FriendNotifications](https://gith
 
 The settings include an optional read-only status history web server. It is disabled by default; when enabled, it listens on `0.0.0.0:18080` unless changed. Open `http://127.0.0.1:18080` on the same machine, or use the machine's LAN address from another device. Anyone who can reach the listening address can view the logged history, so only enable it on a trusted network.
 
+Voice history entries for known server voice and stage channels include a captured member roster with connection duration and voice-state details. Hover over the avatar stack in either history view to inspect it; unknown channels and DM calls are excluded.
+
 ![Context Menu](./context-menu.png)
 ![Screenshot](./screenshot.png)
 
